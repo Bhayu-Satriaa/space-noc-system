@@ -1,0 +1,93 @@
+# Jalankan lewat deploy/jalankan.sh, atau tambahkan: --env-file .env.produksi
+name: spacenet-noc-prod
+
+x-log: &log
+  logging:
+    driver: json-file
+    options: { max-size: "10m", max-file: "5" }
+
+services:
+  db:
+    <<: *log
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: spacenet
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?}
+      POSTGRES_DB: spacenet_noc
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U spacenet -d spacenet_noc"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  # Migrasi dan akun awal. Berjalan sekali setiap deploy, lalu berhenti.
+  alat:
+    <<: *log
+    build: { context: ., target: alat }
+    restart: "no"
+    environment:
+      DATABASE_URL: postgresql://spacenet:${POSTGRES_PASSWORD:?}@db:5432/spacenet_noc
+      SEED_PASSWORD_NOC: ${SEED_PASSWORD_NOC:?}
+      SEED_PASSWORD_UNMUL: ${SEED_PASSWORD_UNMUL:?}
+      SEED_PASSWORD_ITK: ${SEED_PASSWORD_ITK:?}
+      SEED_PASSWORD_POLITANI: ${SEED_PASSWORD_POLITANI:?}
+    depends_on:
+      db: { condition: service_healthy }
+
+  web:
+    <<: *log
+    build: { context: ., target: web }
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: postgresql://spacenet:${POSTGRES_PASSWORD:?}@db:5432/spacenet_noc
+    volumes:
+      - uploads:/data/uploads
+    depends_on:
+      db: { condition: service_healthy }
+      alat: { condition: service_completed_successfully }
+
+  caddy:
+    <<: *log
+    image: caddy:2-alpine
+    restart: unless-stopped
+    environment:
+      DOMAIN: ${DOMAIN:?}
+    ports:
+      - "${PORT_HTTP:-80}:80"
+      - "${PORT_HTTPS:-443}:443"
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    depends_on:
+      web: { condition: service_healthy }
+
+  backup:
+    <<: *log
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      PGHOST: db
+      PGUSER: spacenet
+      PGPASSWORD: ${POSTGRES_PASSWORD:?}
+      PGDATABASE: spacenet_noc
+      SIMPAN_HARI: ${SIMPAN_HARI:-14}
+    entrypoint: ["sh", "/deploy/backup.sh"]
+    command: ["terus"]
+    init: true
+    volumes:
+      - ./deploy:/deploy:ro
+      - ./backup:/backup
+      - uploads:/uploads:ro
+    depends_on:
+      db: { condition: service_healthy }
+      alat: { condition: service_completed_successfully }
+
+volumes:
+  db-data:
+  uploads:
+  caddy-data:
+  caddy-config:

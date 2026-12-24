@@ -1,0 +1,9 @@
+{$DOMAIN} {
+	encode zstd gzip
+	header Strict-Transport-Security "max-age=31536000"
+	request_body {
+		max_size 27MB
+	}
+	# Caddy langsung meneruskan respons text/event-stream, jadi realtime tidak tertahan.
+	reverse_proxy web:3000
+}

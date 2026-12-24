@@ -1,0 +1,37 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+  --color-dasar: #f3f6f7;
+  --color-tinta: #14252c;
+  --color-redup: #54676f;
+  --color-garis: #d5dee1;
+  --color-utama: #0b6274;
+  --color-utama-gelap: #084a58;
+  --color-bahaya: #a8261c;
+  --color-sukses: #1c6b43;
+}
+
+@layer base {
+  body {
+    @apply bg-dasar text-tinta antialiased;
+  }
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-utama;
+  }
+}
+
+@layer components {
+  .kolom {
+    @apply mt-1 block min-h-11 w-full rounded-md border border-[#83959c] bg-white px-3 text-base;
+  }
+  .tombol {
+    @apply inline-flex min-h-11 cursor-pointer items-center justify-center rounded-md bg-utama px-4 font-semibold text-white hover:bg-utama-gelap disabled:cursor-wait disabled:opacity-60;
+  }
+  .tombol-sekunder {
+    @apply inline-flex min-h-11 cursor-pointer items-center justify-center rounded-md border border-[#83959c] bg-white px-4 font-semibold hover:bg-dasar disabled:opacity-60;
+  }
+  .panel {
+    @apply rounded-lg border border-garis bg-white;
+  }
+}

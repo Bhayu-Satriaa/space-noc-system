@@ -1,0 +1,21 @@
+name: spacenet-noc
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: spacenet
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?jalankan "npm run setup:env" dulu}
+      POSTGRES_DB: spacenet_noc
+    ports:
+      # Hanya bisa diakses dari komputer ini.
+      - "127.0.0.1:5434:5432"
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U spacenet -d spacenet_noc"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+volumes:
+  db-data:

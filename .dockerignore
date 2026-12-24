@@ -1,0 +1,10 @@
+.git
+.claude
+.env*
+.next
+node_modules
+src/generated
+uploads
+backup
+*.md
+*.tsbuildinfo
