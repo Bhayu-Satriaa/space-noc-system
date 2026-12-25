@@ -232,7 +232,7 @@ export function Lonceng() {
     <div ref={wadah} className="flex items-center gap-1 sm:relative">
       <button
         data-tombol-suara
-        className="inline-flex min-h-11 min-w-11 cursor-pointer items-center justify-center gap-2 rounded-lg px-2 text-sm text-redup transition-colors hover:bg-angkat lg:min-h-10"
+        className="inline-flex min-h-11 min-w-11 cursor-pointer items-center justify-center gap-2 rounded-lg px-2 text-sm text-redup transition-colors hover:bg-angkat max-lg:text-white max-lg:outline-white max-lg:hover:bg-white/15 lg:min-h-10"
         aria-label={k.suara.aktif ? "Suara aktif, matikan" : "Aktifkan suara"}
         onClick={() => void k.suara.ubah()}
       >
@@ -241,7 +241,7 @@ export function Lonceng() {
       </button>
       <button
         ref={tombol}
-        className="relative inline-flex size-11 cursor-pointer items-center justify-center rounded-lg text-redup transition-colors hover:bg-angkat lg:size-10"
+        className="relative inline-flex size-11 cursor-pointer items-center justify-center rounded-lg text-redup transition-colors hover:bg-angkat max-lg:text-white max-lg:outline-white max-lg:hover:bg-white/15 lg:size-10"
         aria-expanded={buka}
         aria-label={`Notifikasi, ${k.belumDibaca} belum dibaca`}
         onClick={() => setBuka(!buka)}
@@ -267,7 +267,7 @@ export function Lonceng() {
             <ul className="divide-y divide-garis">
               {k.terbaru.map((n) => (
                 <li key={n.id}>
-                  <Link href={n.url} onClick={() => setBuka(false)} className={`block px-4 py-3 transition-colors hover:bg-angkat focus-visible:-outline-offset-2 ${n.dibaca ? "" : "garis-kiri bg-dasar before:bg-utama"}`}>
+                  <Link href={n.url} onClick={() => setBuka(false)} className={`block px-4 py-3 transition-colors hover:bg-angkat focus-visible:-outline-offset-2 ${n.dibaca ? "" : "garis-kiri bg-balasan before:bg-utama"}`}>
                     <span className={`block ${n.dibaca ? "" : "font-medium"}`}>
                       {LABEL_JENIS[n.jenis]}
                       {!n.dibaca && <span className="sr-only"> (belum dibaca)</span>}

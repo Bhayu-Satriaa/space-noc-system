@@ -12,7 +12,7 @@ export async function Kerangka({ pengguna, judul, aksi, areaDipilih, children }:
   const pemilik = pengguna.area?.nama ?? "Semua area";
   return (
     <div className="relative lg:grid lg:grid-cols-[248px_minmax(0,1fr)]">
-      <aside className="sticky top-0 hidden h-dvh flex-col overflow-y-auto border-r border-garis bg-white px-4 py-5 lg:flex">
+      <aside className="gelap sticky top-0 hidden h-dvh flex-col overflow-y-auto px-4 py-5 lg:flex">
         <div className="mb-6 px-2">
           <p className="text-[17px] font-semibold">Spacenet NOC</p>
           <p className="text-sm text-halus">{pemilik}</p>
@@ -27,7 +27,7 @@ export async function Kerangka({ pengguna, judul, aksi, areaDipilih, children }:
         <div className="mt-auto"><MenuAkun /></div>
       </aside>
       <div className="min-w-0">
-        <header className="relative border-b border-garis bg-white lg:hidden">
+        <header className="gelap relative lg:hidden">
           <div className="flex min-h-14 items-center gap-1 px-4">
             <MenuHp peran={pengguna.peran} />
             <p className="mr-auto min-w-0 pr-24 font-semibold">

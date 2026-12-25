@@ -11,15 +11,15 @@ import { FilterTiket } from "./filter-tiket";
 import { Usia } from "./usia";
 
 const GAYA: Record<StatusTiket, string> = {
-  BARU: "font-medium",
-  DIPROSES: "",
-  MENUNGGU_CUSTOMER: "",
-  SELESAI: "text-sukses",
-  DITUTUP: "text-halus",
+  BARU: "bg-aktif text-white",
+  DIPROSES: "bg-[#d6e6f7] text-[#174a7c]",
+  MENUNGGU_CUSTOMER: "bg-[#fbe6b8] text-[#6b4100]",
+  SELESAI: "bg-[#d3eedd] text-[#14532f]",
+  DITUTUP: "bg-kepala text-redup",
 };
 
 export function TeksStatus({ status }: { status: StatusTiket }) {
-  return <span className={GAYA[status]}>{LABEL_STATUS[status]}</span>;
+  return <span className={`justify-self-start rounded-md px-2 text-[13px] leading-[22px] font-medium whitespace-nowrap ${GAYA[status]}`}>{LABEL_STATUS[status]}</span>;
 }
 
 /** Hanya prioritas yang perlu diperhatikan yang ditampilkan. */
@@ -110,7 +110,7 @@ export async function DaftarTiket({ pengguna, parameter }: { pengguna: Pengguna;
         </p>
       ) : (
         <div className="panel overflow-hidden">
-          <div aria-hidden="true" className={`hidden h-9 border-b border-garis bg-dasar px-4 text-[13px] text-halus ${KOLOM}`}>
+          <div aria-hidden="true" className={`hidden h-9 border-b border-garis bg-kepala px-4 text-[13px] font-medium text-redup ${KOLOM}`}>
             <span>Tiket</span><span>Status</span><span>Petugas</span><span className="text-right">Dibuat</span>
           </div>
           <ul className="divide-y divide-garis">
@@ -118,7 +118,7 @@ export async function DaftarTiket({ pengguna, parameter }: { pengguna: Pengguna;
               <li key={t.id}>
                 <Link
                   href={`${dasar === "/noc" ? "/noc" : ""}/tiket/${t.nomor}`}
-                  className={`block px-4 py-3 transition-colors hover:bg-angkat focus-visible:-outline-offset-2 lg:h-[68px] lg:py-0 ${KOLOM} ${t.prioritas === "KRITIS" && t.status !== "SELESAI" && t.status !== "DITUTUP" ? "garis-kiri before:bg-lampu-merah" : ""}`}
+                  className={`block px-4 py-3 transition-colors focus-visible:-outline-offset-2 lg:h-[68px] lg:py-0 ${KOLOM} ${t.prioritas === "KRITIS" && t.status !== "SELESAI" && t.status !== "DITUTUP" ? "garis-kiri bg-kritis before:bg-lampu-merah hover:bg-kritis-sorot" : "hover:bg-dasar"}`}
                 >
                   <span className="block min-w-0">
                     <span className="line-clamp-2 font-medium break-words lg:line-clamp-1">{t.judul}</span>
@@ -128,7 +128,7 @@ export async function DaftarTiket({ pengguna, parameter }: { pengguna: Pengguna;
                       {t.nomor} · {LABEL_KATEGORI[t.kategori]} · {t.lokasi}
                     </span>
                   </span>
-                  <span className="mt-1.5 flex flex-wrap gap-x-3 text-sm lg:contents lg:text-[15px]">
+                  <span className="mt-1.5 flex flex-wrap items-center gap-x-3 text-sm lg:contents lg:text-[15px]">
                     <TeksStatus status={t.status} />
                     <span className={`truncate text-redup ${t.petugas ? "" : "hidden lg:inline"}`}>
                       {t.petugas ? <><span className="sr-only">Petugas: </span>{t.petugas.nama}</> : <span className="text-halus">Belum ada</span>}

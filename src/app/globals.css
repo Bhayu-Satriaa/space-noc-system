@@ -2,19 +2,25 @@
 
 @theme {
   --font-sans: "IBM Plex Sans Variable", "Segoe UI", system-ui, sans-serif;
-  --color-dasar: #fafafa;
-  --color-angkat: #f1f1f2;
-  --color-tinta: #171717;
-  --color-redup: #525252;
-  --color-halus: #6b6b6b;
-  --color-garis: #e6e6e6;
-  --color-tepi: #8f8f8f;
+  --color-dasar: #e6ecee;
+  --color-angkat: #dbe4e7;
+  --color-tinta: #141b1e;
+  --color-redup: #46545a;
+  --color-halus: #56636a;
+  --color-garis: #cdd7da;
+  --color-tepi: #748288;
+  --color-kepala: #d5dfe2;
+  --color-malam: #14191b;
   --color-utama: #0b6274;
+  --color-aktif: #0b6274;
   --color-utama-gelap: #084a58;
   --color-bahaya: #a8261c;
   --color-waspada: #7a4a00;
   --color-sukses: #1c6b43;
-  --color-catatan: #fdf7e7;
+  --color-catatan: #fdf3d6;
+  --color-balasan: #e8f3f5;
+  --color-kritis: #fdecea;
+  --color-kritis-sorot: #fadcd8;
   /* Lampu status, seperti lampu port di switch. */
   --color-lampu-merah: #c0271b;
   --color-lampu-kuning: #c27c00;
@@ -34,6 +40,21 @@
 }
 
 @layer components {
+  /* Menu, bar HP, dan panel login: warna yang sama namanya, disesuaikan untuk latar gelap. */
+  .gelap {
+    --color-angkat: #263034;
+    --color-tinta: #ffffff;
+    --color-redup: #b4bcbf;
+    --color-halus: #9ba7ab;
+    --color-garis: #2c373b;
+    --color-utama: #62c4d6;
+    --color-bahaya: #ff9d93;
+    --color-lampu-merah: #ff5a4d;
+    --color-lampu-kuning: #f0b429;
+    --color-lampu-hijau: #3ecf7a;
+    --color-lampu-mati: #6d787c;
+    @apply bg-malam text-tinta;
+  }
   .label {
     @apply block text-sm font-medium;
   }

@@ -10,10 +10,10 @@ export default async function Halaman() {
   if (await penggunaSaatIni()) redirect("/");
   return (
     <div className="grid min-h-dvh grid-rows-[auto_1fr] lg:grid-cols-2 lg:grid-rows-1">
-      <div className="flex flex-col justify-between gap-6 bg-[#14191b] px-6 py-6 text-white lg:p-12">
+      <div className="gelap flex flex-col justify-between gap-6 px-6 py-6 lg:p-12">
         <p className="text-[17px] font-semibold">Spacenet NOC</p>
         <div className="mx-auto w-full max-w-[560px]"><GambarSwitch /></div>
-        <p className="hidden max-w-[40ch] text-[#b4bcbf] lg:block">Laporan gangguan jaringan dari setiap area langsung sampai ke petugas NOC</p>
+        <p className="hidden max-w-[40ch] text-redup lg:block">Laporan gangguan jaringan dari setiap area langsung sampai ke petugas NOC</p>
       </div>
       <main className="mx-auto flex w-full max-w-sm flex-col px-6 py-10 lg:justify-center">
         <h1 className="text-2xl leading-8 font-medium">Masuk ke layanan tiket</h1>

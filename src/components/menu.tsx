@@ -24,7 +24,7 @@ function Tautan({ href, label, Ikon }: { href: string; label: string; Ikon: type
   // Halaman detail tiket tetap termasuk menu Tiket.
   const aktif = pathname === href || pathname.startsWith(href === "/noc" ? "/noc/tiket/" : `${href}/`);
   return (
-    <Link href={href} aria-current={aktif ? "page" : undefined} className={`${BARIS} aria-[current]:bg-angkat aria-[current]:font-medium aria-[current]:text-tinta`}>
+    <Link href={href} aria-current={aktif ? "page" : undefined} className={`${BARIS} aria-[current]:bg-aktif aria-[current]:font-medium aria-[current]:text-white`}>
       <Ikon {...IKON} />
       {label}
     </Link>
@@ -65,7 +65,7 @@ export function MenuHp({ peran }: { peran: Peran }) {
         {buka ? <X {...IKON} size={20} /> : <IkonMenu {...IKON} size={20} />}
       </button>
       {buka && (
-        <div id="menu-hp" className="absolute inset-x-0 top-full z-10 space-y-2 border-b border-garis bg-white p-4 shadow-[0_8px_24px_rgba(0,0,0,0.06)]">
+        <div id="menu-hp" className="absolute inset-x-0 top-full z-10 space-y-2 border-t border-garis bg-malam p-4 shadow-[0_8px_24px_rgba(0,0,0,0.16)]">
           <MenuUtama peran={peran} />
           <div className="border-t border-garis pt-2"><MenuAkun /></div>
         </div>

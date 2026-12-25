@@ -31,7 +31,7 @@ type IsiPesan = { pengirim: string; noc?: boolean; waktu: Date; isi: string; fot
 
 function Pesan({ pengirim, noc, waktu, isi, foto, internal }: IsiPesan) {
   return (
-    <li className={`px-4 py-4 lg:px-5 ${internal ? "bg-catatan" : ""}`}>
+    <li className={`px-4 py-4 lg:px-5 ${internal ? "bg-catatan" : noc ? "bg-balasan" : ""}`}>
       <p className="flex flex-wrap items-baseline gap-x-2.5">
         <span className={`font-medium ${noc ? "text-utama" : ""}`}>{pengirim}</span>
         {internal && <span className="text-sm font-medium text-waspada">Catatan internal</span>}
@@ -80,7 +80,7 @@ export async function DetailTiket({ pengguna, nomor }: { pengguna: Pengguna; nom
           Daftar tiket
         </Link>
         <span className="tabular-nums">{t.nomor}</span>
-        <span className="text-tinta"><TeksStatus status={t.status} /></span>
+        <TeksStatus status={t.status} />
         <TandaPrioritas prioritas={t.prioritas} />
       </p>
       <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_296px]">
