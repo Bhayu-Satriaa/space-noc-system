@@ -31,3 +31,15 @@ const format = new Intl.DateTimeFormat("id-ID", {
 });
 
 export const waktuWita = (waktu: Date) => `${format.format(waktu)} WITA`;
+
+const formatTanggal = new Intl.DateTimeFormat("id-ID", { dateStyle: "medium", timeZone: "Asia/Makassar" });
+
+/** "12 mnt lalu". Lebih dari 30 hari ditulis sebagai tanggal. */
+export function usia(waktu: Date, sekarang: number) {
+  const menit = Math.floor((sekarang - waktu.getTime()) / 60_000);
+  if (menit < 1) return "Baru saja";
+  if (menit < 60) return `${menit} mnt lalu`;
+  if (menit < 24 * 60) return `${Math.floor(menit / 60)} jam lalu`;
+  if (menit < 30 * 24 * 60) return `${Math.floor(menit / 1440)} hari lalu`;
+  return formatTanggal.format(waktu);
+}

@@ -1,4 +1,5 @@
 import type { Kategori, Prioritas, Prisma, StatusTiket } from "@/generated/prisma/client";
+import { STATUS_AKTIF } from "./alur";
 import type { Pengguna } from "./auth";
 import { db } from "./db";
 import { denganFoto, type FotoSiap } from "./foto";
@@ -25,6 +26,8 @@ const batasPesan = (pengguna: Pengguna): Prisma.MessageWhereInput =>
 export type FilterTiket = {
   areaId?: number;
   status?: StatusTiket;
+  /** Hanya tiket yang belum selesai. Diabaikan jika status diisi. */
+  aktif?: boolean;
   prioritas?: Prioritas;
   petugasId?: number;
   cari?: string;
@@ -38,7 +41,7 @@ export async function daftarTiket(pengguna: Pengguna, filter: FilterTiket = {}) 
       batasTiket(pengguna),
       {
         areaId: filter.areaId,
-        status: filter.status,
+        status: filter.status ?? (filter.aktif ? { in: STATUS_AKTIF[pengguna.peran] } : undefined),
         prioritas: filter.prioritas,
         petugasId: filter.petugasId,
       },
@@ -90,7 +93,7 @@ export function detailTiket(pengguna: Pengguna, nomor: string) {
       prioritas: true,
       status: true,
       dibuat: true,
-      area: { select: { nama: true, namaPic: true, waPic: true } },
+      area: { select: { kode: true, nama: true, namaPic: true, waPic: true } },
       petugas: { select: { id: true, nama: true } },
       attachments: { ...pilihFoto, where: { messageId: null } },
       messages: {
@@ -137,18 +140,23 @@ export function riwayatTiket(ticketId: number) {
   });
 }
 
-/** Jumlah tiket per status dan jumlah tiket aktif per area, untuk dashboard NOC. */
-export async function ringkasan() {
+/** Jumlah tiket per status yang boleh dilihat pengguna. Keadaan per area hanya untuk NOC. */
+export async function ringkasan(pengguna: Pengguna) {
   const [baris, area] = await Promise.all([
-    db.ticket.groupBy({ by: ["areaId", "status"], _count: true }),
-    db.area.findMany({ select: { id: true, kode: true, aktif: true }, orderBy: { kode: "asc" } }),
+    db.ticket.groupBy({ by: ["areaId", "status", "prioritas"], where: batasTiket(pengguna), _count: true }),
+    pengguna.peran === "NOC" ? db.area.findMany({ select: { id: true, kode: true, aktif: true }, orderBy: { kode: "asc" } }) : [],
   ]);
   const jumlah = (cocok: (b: (typeof baris)[number]) => boolean) =>
     baris.filter(cocok).reduce((n, b) => n + b._count, 0);
-  const selesai: StatusTiket[] = ["SELESAI", "DITUTUP"];
+  const aktif = (b: (typeof baris)[number]) => STATUS_AKTIF.NOC.includes(b.status);
   return {
-    perStatus: (status: StatusTiket) => jumlah((b) => b.status === status),
-    area: area.map((a) => ({ ...a, tiketAktif: jumlah((b) => b.areaId === a.id && !selesai.includes(b.status)) })),
+    perStatus: (status: StatusTiket, areaId?: number) =>
+      jumlah((b) => b.status === status && (areaId === undefined || b.areaId === areaId)),
+    area: area.map((a) => ({
+      ...a,
+      tiketAktif: jumlah((b) => b.areaId === a.id && aktif(b)),
+      adaKritis: baris.some((b) => b.areaId === a.id && aktif(b) && b.prioritas === "KRITIS"),
+    })),
   };
 }
 

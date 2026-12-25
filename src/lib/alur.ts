@@ -1,4 +1,10 @@
-import type { StatusTiket } from "@/generated/prisma/enums";
+import type { Peran, StatusTiket } from "@/generated/prisma/enums";
+
+/** Isi tab "Aktif". Tiket selesai masih perlu dikonfirmasi oleh area, jadi untuk area tetap aktif. */
+export const STATUS_AKTIF: Record<Peran, StatusTiket[]> = {
+  NOC: ["BARU", "DIPROSES", "MENUNGGU_CUSTOMER"],
+  AREA: ["BARU", "DIPROSES", "MENUNGGU_CUSTOMER", "SELESAI"],
+};
 
 export const HARI_TUTUP_OTOMATIS = 3;
 

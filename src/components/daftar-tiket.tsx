@@ -1,121 +1,152 @@
 import Link from "next/link";
-import type { StatusTiket } from "@/generated/prisma/enums";
+import type { Prioritas, StatusTiket } from "@/generated/prisma/enums";
+import { STATUS_AKTIF } from "@/lib/alur";
 import type { Pengguna } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { bacaFilter, type Parameter } from "@/lib/filter";
-import { LABEL_KATEGORI, LABEL_PRIORITAS, LABEL_STATUS, waktuWita } from "@/lib/label";
+import { ringkasanHalaman } from "@/lib/halaman";
+import { LABEL_KATEGORI, LABEL_PRIORITAS, LABEL_STATUS } from "@/lib/label";
 import { PER_HALAMAN, daftarTiket } from "@/lib/tiket";
+import { FilterTiket } from "./filter-tiket";
+import { Usia } from "./usia";
 
-const WARNA: Record<StatusTiket, string> = {
-  BARU: "bg-[#fde9c8] text-[#6b4300]",
-  DIPROSES: "bg-[#d5ebf0] text-[#084a58]",
-  MENUNGGU_CUSTOMER: "bg-[#ebe2f5] text-[#51307a]",
-  SELESAI: "bg-[#d8eee1] text-[#14532f]",
-  DITUTUP: "bg-[#e3e8ea] text-[#43535a]",
+const GAYA: Record<StatusTiket, string> = {
+  BARU: "font-medium",
+  DIPROSES: "",
+  MENUNGGU_CUSTOMER: "",
+  SELESAI: "text-sukses",
+  DITUTUP: "text-halus",
 };
 
-export function LencanaStatus({ status }: { status: StatusTiket }) {
-  return <span className={`inline-block rounded px-2 py-0.5 text-sm font-semibold ${WARNA[status]}`}>{LABEL_STATUS[status]}</span>;
+export function TeksStatus({ status }: { status: StatusTiket }) {
+  return <span className={GAYA[status]}>{LABEL_STATUS[status]}</span>;
 }
+
+/** Hanya prioritas yang perlu diperhatikan yang ditampilkan. */
+export function TandaPrioritas({ prioritas }: { prioritas: Prioritas }) {
+  if (prioritas !== "TINGGI" && prioritas !== "KRITIS") return null;
+  return <span className={`font-medium ${prioritas === "KRITIS" ? "text-bahaya" : "text-waspada"}`}>{LABEL_PRIORITAS[prioritas]}</span>;
+}
+
+const KOLOM = "lg:grid lg:grid-cols-[minmax(0,1fr)_152px_128px_112px] lg:items-center lg:gap-4";
 
 export async function DaftarTiket({ pengguna, parameter }: { pengguna: Pengguna; parameter: Parameter }) {
   const noc = pengguna.peran === "NOC";
   const dasar = noc ? "/noc" : "/tiket";
   const filter = bacaFilter(parameter);
-  const [{ tiket, total }, area, petugas] = await Promise.all([
+  const [{ tiket, total }, { perStatus, area }, petugas] = await Promise.all([
     daftarTiket(pengguna, filter),
-    noc ? db.area.findMany({ select: { id: true, kode: true }, orderBy: { kode: "asc" } }) : [],
+    ringkasanHalaman(pengguna),
     noc ? db.petugas.findMany({ select: { id: true, nama: true }, orderBy: { nama: "asc" } }) : [],
   ]);
+  const sekarang = Date.now();
   const halaman = filter.halaman ?? 1;
   const jumlahHalaman = Math.max(1, Math.ceil(total / PER_HALAMAN));
-  const disaring = Boolean(filter.areaId || filter.status || filter.prioritas || filter.petugasId || filter.cari);
+  const disaring = Boolean(filter.areaId || filter.prioritas || filter.petugasId || filter.cari);
 
-  const keHalaman = (n: number) => {
+  // undefined = tab Aktif, yaitu tampilan awal.
+  const tabKini = filter.status ?? (filter.aktif ? undefined : "SEMUA");
+  const alamat = (status: string | undefined, n = 1, semuaFilter = true) => {
     const q = new URLSearchParams();
-    if (filter.cari) q.set("cari", filter.cari);
-    if (filter.status) q.set("status", filter.status);
-    if (filter.areaId) q.set("area", String(filter.areaId));
-    if (filter.prioritas) q.set("prioritas", filter.prioritas);
-    if (filter.petugasId) q.set("petugas", String(filter.petugasId));
+    // Tab Aktif saat mencari harus tertulis, karena pencarian tanpa status mencakup semua tiket.
+    const tertulis = status ?? (semuaFilter && filter.cari ? "AKTIF" : undefined);
+    if (tertulis) q.set("status", tertulis);
+    if (semuaFilter) {
+      if (filter.cari) q.set("cari", filter.cari);
+      if (filter.areaId) q.set("area", String(filter.areaId));
+      if (filter.prioritas) q.set("prioritas", filter.prioritas);
+      if (filter.petugasId) q.set("petugas", String(filter.petugasId));
+    }
     if (n > 1) q.set("halaman", String(n));
     return q.size > 0 ? `${dasar}?${q}` : dasar;
   };
 
+  // Jumlah per tab hanya mengikuti filter area, jadi disembunyikan jika ada filter lain.
+  const tampilJumlah = !filter.cari && !filter.prioritas && !filter.petugasId;
+  const hitung = (status: readonly StatusTiket[]) => status.reduce((n, s) => n + perStatus(s, filter.areaId), 0);
+  const semuaStatus = Object.keys(LABEL_STATUS) as StatusTiket[];
+  const tab: [string | undefined, string, readonly StatusTiket[]][] = [
+    [undefined, "Aktif", STATUS_AKTIF[pengguna.peran]],
+    ...semuaStatus.map((s): [string, string, StatusTiket[]] => [s, LABEL_STATUS[s], [s]]),
+    ["SEMUA", "Semua", semuaStatus],
+  ];
+
   return (
     <>
-      {/* key: isian mengikuti filter saat dibuka lewat tautan ringkasan */}
-      <form key={keHalaman(1)} action={dasar} className="mb-4 flex flex-wrap items-end gap-3">
-        <label className="grow basis-56 text-sm font-medium">
-          Cari nomor atau judul
-          <input type="search" name="cari" className="kolom" defaultValue={filter.cari} maxLength={150} />
-        </label>
-        <label className="grow basis-36 text-sm font-medium sm:grow-0">
-          Status
-          <select name="status" className="kolom" defaultValue={filter.status ?? ""}>
-            <option value="">Semua</option>
-            {Object.entries(LABEL_STATUS).map(([nilai, label]) => <option key={nilai} value={nilai}>{label}</option>)}
-          </select>
-        </label>
-        {noc && (
-          <label className="grow basis-36 text-sm font-medium sm:grow-0">
-            Area
-            <select name="area" className="kolom" defaultValue={filter.areaId ?? ""}>
-              <option value="">Semua</option>
-              {area.map((a) => <option key={a.id} value={a.id}>{a.kode}</option>)}
-            </select>
-          </label>
-        )}
-        <label className="grow basis-36 text-sm font-medium sm:grow-0">
-          Prioritas
-          <select name="prioritas" className="kolom" defaultValue={filter.prioritas ?? ""}>
-            <option value="">Semua</option>
-            {Object.entries(LABEL_PRIORITAS).map(([nilai, label]) => <option key={nilai} value={nilai}>{label}</option>)}
-          </select>
-        </label>
-        {noc && (
-          <label className="grow basis-36 text-sm font-medium sm:grow-0">
-            Petugas
-            <select name="petugas" className="kolom" defaultValue={filter.petugasId ?? ""}>
-              <option value="">Semua</option>
-              {petugas.map((p) => <option key={p.id} value={p.id}>{p.nama}</option>)}
-            </select>
-          </label>
-        )}
-        <button className="tombol-sekunder">Terapkan</button>
-        {disaring && <Link href={dasar} className="inline-flex min-h-11 items-center px-2 font-medium hover:underline">Hapus filter</Link>}
-      </form>
-
-      {tiket.length === 0 ? (
-        <p className="panel px-4 py-10 text-center text-redup">
-          {disaring || halaman > 1 ? "Tidak ada tiket yang cocok." : "Belum ada tiket."}
-        </p>
-      ) : (
-        <ul className="panel divide-y divide-garis overflow-hidden">
-          {tiket.map((t) => (
-            <li key={t.id}>
-              <Link href={`${noc ? "/noc" : ""}/tiket/${t.nomor}`} className="flex flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3 hover:bg-dasar">
-                <span className="min-w-0 flex-1 basis-64">
-                  <span className="block font-semibold break-words">{t.judul}</span>
-                  <span className="block text-sm break-words text-redup">{t.nomor}, {LABEL_KATEGORI[t.kategori]}, {t.lokasi}</span>
-                  {t.petugas && <span className="block text-sm text-redup">Petugas: {t.petugas.nama}</span>}
-                </span>
-                {(t.prioritas === "TINGGI" || t.prioritas === "KRITIS") && (
-                  <span className="text-sm font-bold text-bahaya">{LABEL_PRIORITAS[t.prioritas]}</span>
-                )}
-                <LencanaStatus status={t.status} />
-                <span className="text-sm text-redup">{waktuWita(t.dibuat)}</span>
+      <nav aria-label="Status tiket" className="-mx-4 overflow-x-auto px-4 [scrollbar-width:none] lg:mx-0 lg:px-0">
+        <ul className="flex min-w-max gap-5 border-b border-garis">
+          {tab.map(([nilai, label, status]) => (
+            <li key={label}>
+              <Link
+                href={alamat(nilai)}
+                aria-current={tabKini === nilai ? "page" : undefined}
+                className="-mb-px flex min-h-11 items-center gap-1.5 border-b-2 border-transparent text-redup transition-colors hover:text-tinta aria-[current]:border-utama aria-[current]:font-medium aria-[current]:text-tinta"
+              >
+                {label}
+                {tampilJumlah && <span className="font-normal text-halus tabular-nums">{hitung(status)}</span>}
               </Link>
             </li>
           ))}
         </ul>
+      </nav>
+
+      <FilterTiket
+        // Isian mengikuti filter saat dibuka lewat tautan lain.
+        key={alamat(tabKini)}
+        dasar={dasar}
+        status={tabKini ?? (filter.cari ? "AKTIF" : undefined)}
+        cari={filter.cari}
+        hapus={disaring ? alamat(filter.cari ? undefined : tabKini, 1, false) : undefined}
+        pilihan={[
+          ...(noc ? [{ nama: "area", label: "Area", nilai: filter.areaId, opsi: area.map((a): [number, string] => [a.id, a.kode]) }] : []),
+          { nama: "prioritas", label: "Prioritas", nilai: filter.prioritas, opsi: Object.entries(LABEL_PRIORITAS) },
+          ...(noc ? [{ nama: "petugas", label: "Petugas", nilai: filter.petugasId, opsi: petugas.map((p): [number, string] => [p.id, p.nama]) }] : []),
+        ]}
+      />
+
+      {tiket.length === 0 ? (
+        <p className="panel px-4 py-12 text-center text-redup">
+          {disaring || halaman > 1 ? "Tidak ada tiket yang cocok" : tabKini === undefined ? "Tidak ada tiket aktif" : "Belum ada tiket di sini"}
+        </p>
+      ) : (
+        <div className="panel overflow-hidden">
+          <div aria-hidden="true" className={`hidden h-9 border-b border-garis bg-dasar px-4 text-[13px] text-halus ${KOLOM}`}>
+            <span>Tiket</span><span>Status</span><span>Petugas</span><span className="text-right">Dibuat</span>
+          </div>
+          <ul className="divide-y divide-garis">
+            {tiket.map((t) => (
+              <li key={t.id}>
+                <Link
+                  href={`${dasar === "/noc" ? "/noc" : ""}/tiket/${t.nomor}`}
+                  className={`block px-4 py-3 transition-colors hover:bg-angkat focus-visible:-outline-offset-2 lg:h-[68px] lg:py-0 ${KOLOM} ${t.prioritas === "KRITIS" && t.status !== "SELESAI" && t.status !== "DITUTUP" ? "garis-kiri before:bg-lampu-merah" : ""}`}
+                >
+                  <span className="block min-w-0">
+                    <span className="line-clamp-2 font-medium break-words lg:line-clamp-1">{t.judul}</span>
+                    <span className="mt-0.5 line-clamp-2 text-sm break-words text-halus lg:line-clamp-1">
+                      <TandaPrioritas prioritas={t.prioritas} />
+                      {(t.prioritas === "TINGGI" || t.prioritas === "KRITIS") && " · "}
+                      {t.nomor} · {LABEL_KATEGORI[t.kategori]} · {t.lokasi}
+                    </span>
+                  </span>
+                  <span className="mt-1.5 flex flex-wrap gap-x-3 text-sm lg:contents lg:text-[15px]">
+                    <TeksStatus status={t.status} />
+                    <span className={`truncate text-redup ${t.petugas ? "" : "hidden lg:inline"}`}>
+                      {t.petugas ? <><span className="sr-only">Petugas: </span>{t.petugas.nama}</> : <span className="text-halus">Belum ada</span>}
+                    </span>
+                    <span className="ml-auto text-redup tabular-nums lg:text-right"><Usia waktu={t.dibuat} sekarang={sekarang} /></span>
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </div>
       )}
 
       {jumlahHalaman > 1 && (
-        <nav aria-label="Halaman daftar tiket" className="mt-4 flex items-center justify-center gap-4">
-          {halaman > 1 && <Link className="tombol-sekunder" href={keHalaman(Math.min(halaman - 1, jumlahHalaman))}>Sebelumnya</Link>}
+        <nav aria-label="Halaman daftar tiket" className="mt-4 flex items-center justify-center gap-4 tabular-nums">
+          {halaman > 1 && <Link className="tombol-sekunder" href={alamat(tabKini, Math.min(halaman - 1, jumlahHalaman))}>Sebelumnya</Link>}
           <span>Halaman {halaman} dari {jumlahHalaman}</span>
-          {halaman < jumlahHalaman && <Link className="tombol-sekunder" href={keHalaman(halaman + 1)}>Berikutnya</Link>}
+          {halaman < jumlahHalaman && <Link className="tombol-sekunder" href={alamat(tabKini, halaman + 1)}>Berikutnya</Link>}
         </nav>
       )}
     </>

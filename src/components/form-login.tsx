@@ -15,11 +15,11 @@ export function FormLogin() {
         if (await kirim("/api/auth/login", data)) window.location.assign("/");
       }}
     >
-      <label className="block font-medium">
+      <label className="label">
         Username
         <input name="username" className="kolom" autoComplete="username" autoCapitalize="none" required maxLength={100} />
       </label>
-      <label className="block font-medium">
+      <label className="label">
         Password
         <input name="password" type="password" className="kolom" autoComplete="current-password" required maxLength={128} />
       </label>

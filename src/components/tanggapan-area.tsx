@@ -17,9 +17,9 @@ export function TanggapanArea({ id }: { id: number }) {
   };
 
   return (
-    <section className="panel space-y-4 border-l-4 border-l-sukses p-4">
+    <section className="panel space-y-4 p-4 lg:p-5">
       <div>
-        <h2 className="font-semibold">Apakah masalahnya sudah teratasi?</h2>
+        <h2 className="font-medium">Apakah masalahnya sudah teratasi?</h2>
         <p className="mt-1 text-redup">
           NOC menandai tiket ini selesai. Jika dikonfirmasi, tiket ditutup dan tidak bisa dibuka lagi.
           Tanpa respons selama {HARI_TUTUP_OTOMATIS} hari, tiket ditutup otomatis.
@@ -33,7 +33,7 @@ export function TanggapanArea({ id }: { id: number }) {
             void aksi({ aksi: "buka", alasan: new FormData(e.currentTarget).get("alasan") });
           }}
         >
-          <label className="block font-medium">
+          <label className="label">
             Apa yang masih bermasalah?
             <textarea name="alasan" className="kolom py-2" rows={3} required maxLength={MAKS_TEKS} autoFocus />
           </label>

@@ -1,20 +1,32 @@
 @import "tailwindcss";
 
 @theme {
-  --font-sans: "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
-  --color-dasar: #f3f6f7;
-  --color-tinta: #14252c;
-  --color-redup: #54676f;
-  --color-garis: #d5dee1;
+  --font-sans: "IBM Plex Sans Variable", "Segoe UI", system-ui, sans-serif;
+  --color-dasar: #fafafa;
+  --color-angkat: #f1f1f2;
+  --color-tinta: #171717;
+  --color-redup: #525252;
+  --color-halus: #6b6b6b;
+  --color-garis: #e6e6e6;
+  --color-tepi: #8f8f8f;
   --color-utama: #0b6274;
   --color-utama-gelap: #084a58;
   --color-bahaya: #a8261c;
+  --color-waspada: #7a4a00;
   --color-sukses: #1c6b43;
+  --color-catatan: #fdf7e7;
+  /* Lampu status, seperti lampu port di switch. */
+  --color-lampu-merah: #c0271b;
+  --color-lampu-kuning: #c27c00;
+  --color-lampu-hijau: #2b9355;
+  --color-lampu-mati: #b0b0b0;
+  --default-transition-duration: 150ms;
+  --default-transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 @layer base {
   body {
-    @apply bg-dasar text-tinta antialiased;
+    @apply bg-dasar text-[15px] leading-[22px] text-tinta antialiased;
   }
   :focus-visible {
     @apply outline-2 outline-offset-2 outline-utama;
@@ -22,16 +34,22 @@
 }
 
 @layer components {
+  .label {
+    @apply block text-sm font-medium;
+  }
   .kolom {
-    @apply mt-1 block min-h-11 w-full rounded-md border border-[#83959c] bg-white px-3 text-base;
+    @apply mt-1 block min-h-11 w-full rounded-lg border border-tepi bg-white px-3 text-base font-normal placeholder:text-halus lg:min-h-10 lg:text-[15px];
   }
   .tombol {
-    @apply inline-flex min-h-11 cursor-pointer items-center justify-center rounded-md bg-utama px-4 font-semibold text-white hover:bg-utama-gelap disabled:cursor-wait disabled:opacity-60;
+    @apply inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-lg bg-utama px-4 font-medium text-white transition-colors hover:bg-utama-gelap disabled:cursor-wait disabled:opacity-60 lg:min-h-10;
   }
   .tombol-sekunder {
-    @apply inline-flex min-h-11 cursor-pointer items-center justify-center rounded-md border border-[#83959c] bg-white px-4 font-semibold hover:bg-dasar disabled:opacity-60;
+    @apply inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-lg border border-tepi bg-white px-4 font-medium transition-colors hover:bg-angkat disabled:cursor-wait disabled:opacity-60 lg:min-h-10;
+  }
+  .garis-kiri {
+    @apply relative before:absolute before:inset-y-0 before:left-0 before:w-[3px];
   }
   .panel {
-    @apply rounded-lg border border-garis bg-white;
+    @apply rounded-xl border border-garis bg-white;
   }
 }

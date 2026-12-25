@@ -1,5 +1,6 @@
 "use client";
 
+import { ImagePlus } from "lucide-react";
 import { useState } from "react";
 import { MAKS_FOTO, MAKS_UKURAN_FOTO } from "@/lib/batas";
 
@@ -66,14 +67,16 @@ export function PilihFoto({ foto, setFoto }: Pick<ReturnType<typeof useFoto>, "f
 
   return (
     <div>
-      <label className="block font-medium">
-        Foto <span className="font-normal text-redup">(opsional, maksimal {MAKS_FOTO})</span>
+      <p className="label">Foto <span className="font-normal text-halus">(opsional, maksimal {MAKS_FOTO})</span></p>
+      <label className="tombol-sekunder mt-1 has-disabled:cursor-not-allowed has-disabled:opacity-60 has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-utama">
+        <ImagePlus size={18} strokeWidth={1.5} aria-hidden="true" />
+        Pilih foto
         <input
           type="file"
           multiple
           accept="image/jpeg,image/png,image/webp"
           disabled={memproses || foto.length >= MAKS_FOTO}
-          className="mt-1 block w-full rounded-md border border-dashed border-[#83959c] bg-white p-2 text-base file:mr-3 file:min-h-9 file:cursor-pointer file:rounded file:border-0 file:bg-dasar file:px-3 file:font-semibold"
+          className="sr-only"
           onChange={(e) => {
             const pilihan = [...(e.target.files ?? [])];
             e.target.value = "";
@@ -87,7 +90,7 @@ export function PilihFoto({ foto, setFoto }: Pick<ReturnType<typeof useFoto>, "f
         <ul className="mt-3 flex flex-wrap gap-3">
           {foto.map((f, i) => (
             <li key={f.url} className="w-24">
-              <img src={f.url} alt={`Foto ${i + 1}: ${f.file.name}`} className="h-24 w-24 rounded-md border border-garis object-cover" />
+              <img src={f.url} alt={`Foto ${i + 1}: ${f.file.name}`} className="h-24 w-24 rounded-lg border border-garis object-cover" />
               <button
                 type="button"
                 className="min-h-11 w-full cursor-pointer text-sm font-medium text-bahaya hover:underline"

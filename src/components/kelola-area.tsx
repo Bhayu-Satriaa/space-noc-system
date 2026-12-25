@@ -33,23 +33,23 @@ function FormArea({ area, onSelesai }: { area?: Area; onSelesai: () => void }) {
       }}
     >
       {!area && (
-        <label className="block font-medium">
+        <label className="label">
           Kode
           <input name="kode" className="kolom uppercase" required maxLength={12} pattern="[A-Za-z0-9]{2,12}" title="2 sampai 12 huruf atau angka, tanpa spasi" />
           <span className="text-sm font-normal text-redup">Dipakai di nomor tiket dan sebagai username. Tidak bisa diubah nanti.</span>
         </label>
       )}
-      <label className="block font-medium">Nama area<input name="nama" className="kolom" required maxLength={150} defaultValue={area?.nama} /></label>
-      <label className="block font-medium">Kota<input name="kota" className="kolom" required maxLength={100} defaultValue={area?.kota} /></label>
-      <label className="block font-medium">Nama PIC <span className="font-normal text-redup">(opsional)</span><input name="namaPic" className="kolom" maxLength={100} defaultValue={area?.namaPic ?? ""} /></label>
-      <label className="block font-medium">Nomor WA PIC <span className="font-normal text-redup">(opsional)</span><input name="waPic" type="tel" className="kolom" maxLength={20} defaultValue={area?.waPic ?? ""} /></label>
+      <label className="label">Nama area<input name="nama" className="kolom" required maxLength={150} defaultValue={area?.nama} /></label>
+      <label className="label">Kota<input name="kota" className="kolom" required maxLength={100} defaultValue={area?.kota} /></label>
+      <label className="label">Nama PIC <span className="font-normal text-redup">(opsional)</span><input name="namaPic" className="kolom" maxLength={100} defaultValue={area?.namaPic ?? ""} /></label>
+      <label className="label">Nomor WA PIC <span className="font-normal text-redup">(opsional)</span><input name="waPic" type="tel" className="kolom" maxLength={20} defaultValue={area?.waPic ?? ""} /></label>
       {area ? (
         <label className="flex min-h-11 cursor-pointer items-center gap-2 font-medium">
           <input type="checkbox" name="aktif" value="1" className="size-5 accent-utama" defaultChecked={area.aktif} />
           Area aktif. Jika dimatikan, akunnya tidak bisa login.
         </label>
       ) : (
-        <label className="block font-medium">
+        <label className="label">
           Password awal
           <input name="password" type="password" className="kolom" autoComplete="new-password" required minLength={8} maxLength={128} />
           <span className="text-sm font-normal text-redup">Minimal 8 karakter</span>
@@ -70,10 +70,10 @@ export function KelolaArea({ area }: { area: Area[] }) {
   const ganti = (nama: string) => setBuka((lama) => (lama === nama ? null : nama));
   return (
     <>
-      <div className="mb-6">
+      <div className="mb-4">
         {buka === "baru" ? (
           <section className="panel p-4">
-            <h2 className="mb-4 text-lg font-semibold">Tambah area</h2>
+            <h2 className="mb-4 text-lg font-medium">Tambah area</h2>
             <FormArea onSelesai={() => setBuka(null)} />
           </section>
         ) : (
@@ -85,8 +85,8 @@ export function KelolaArea({ area }: { area: Area[] }) {
           <li key={a.id} className="px-4 py-4">
             <div className="flex flex-wrap items-center gap-3">
               <div className="min-w-0 flex-1 basis-64">
-                <p className="font-semibold break-words">{a.nama} {!a.aktif && <span className="font-normal text-bahaya">(nonaktif)</span>}</p>
-                <p className="text-sm break-words text-redup">{a.kota}. Kode: {a.kode}. Username: {a.username ?? "belum ada"}</p>
+                <p className="font-medium break-words">{a.nama} {!a.aktif && <span className="font-normal text-bahaya">(nonaktif)</span>}</p>
+                <p className="text-sm break-words text-redup">{a.kode} · {a.kota} · Username: {a.username ?? "belum ada"}</p>
                 <p className="text-sm break-words text-redup">PIC: {[a.namaPic, a.waPic].filter(Boolean).join(", ") || "belum diisi"}</p>
               </div>
               <button className="tombol-sekunder" aria-expanded={buka === `ubah-${a.id}`} aria-label={`Ubah ${a.nama}`} onClick={() => ganti(`ubah-${a.id}`)}>Ubah</button>

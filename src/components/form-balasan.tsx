@@ -17,7 +17,7 @@ export function FormBalasan(props: { ticketId: number; petugas?: PilihanPetugas;
   return (
     <form
       method="post"
-      className={`panel space-y-4 p-4 ${internal ? "bg-[#fff8e8]" : ""}`}
+      className={`panel space-y-4 p-4 transition-colors lg:p-5 ${internal ? "bg-catatan" : ""}`}
       onSubmit={async (e) => {
         e.preventDefault();
         const form = e.currentTarget;
@@ -31,7 +31,7 @@ export function FormBalasan(props: { ticketId: number; petugas?: PilihanPetugas;
         }
       }}
     >
-      <label className="block font-medium">
+      <label className="label">
         {internal ? "Tulis catatan internal" : "Tulis balasan"}
         <textarea name="isi" className="kolom py-2" rows={4} required maxLength={MAKS_TEKS} />
       </label>

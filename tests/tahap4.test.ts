@@ -10,7 +10,8 @@ import { POST as balasRoute } from "@/app/api/tickets/[id]/messages/route";
 import { login, penggunaDariToken } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { tutupOtomatis } from "@/lib/kelola";
-import { detailTiket, ringkasan } from "@/lib/tiket";
+import { bacaFilter, type Parameter } from "@/lib/filter";
+import { daftarTiket, detailTiket, ringkasan } from "@/lib/tiket";
 import { PNG, ambilFoto, balas, buatOk, folder, kirim, siapkanData } from "./bantuan";
 
 const json = (token: string, isi: unknown) =>
@@ -171,9 +172,27 @@ test("ringkasan menghitung per status dan tiket aktif per area", async () => {
   await buatOk("unmul");
   await buatOk("itk");
   await db.ticket.update({ where: { id: a.id }, data: { status: "SELESAI" } });
-  const r = await ringkasan();
+  await db.ticket.updateMany({ where: { area: { kode: "ITK" } }, data: { prioritas: "KRITIS" } });
+  const r = await ringkasan((await penggunaDariToken("noc"))!);
   expect([r.perStatus("BARU"), r.perStatus("SELESAI"), r.perStatus("DITUTUP")]).toEqual([2, 1, 0]);
-  expect(r.area.map((x) => [x.kode, x.tiketAktif])).toEqual([["ITK", 1], ["UNMUL", 1]]);
+  expect(r.area.map((x) => [x.kode, x.tiketAktif, x.adaKritis])).toEqual([["ITK", 1, true], ["UNMUL", 1, false]]);
+  expect([r.perStatus("BARU", r.area[0].id), r.perStatus("BARU", r.area[1].id)]).toEqual([1, 1]);
+  const itk = await ringkasan((await penggunaDariToken("itk"))!);
+  expect([itk.perStatus("BARU"), itk.perStatus("SELESAI"), itk.area]).toEqual([1, 0, []]);
+});
+
+test("tab aktif menyembunyikan tiket selesai, kecuali untuk area yang perlu mengonfirmasi", async () => {
+  const a = await buatOk("unmul");
+  const b = await buatOk("unmul");
+  await db.ticket.update({ where: { id: a.id }, data: { status: "SELESAI" } });
+  const [noc, unmul] = await Promise.all(["noc", "unmul"].map(async (t) => (await penggunaDariToken(t))!));
+  const nomor = async (p: typeof noc, q: Parameter) => (await daftarTiket(p, bacaFilter(q))).tiket.map((t) => t.id);
+  expect(await nomor(noc, {})).toEqual([b.id]);
+  expect(await nomor(unmul, {})).toEqual([b.id, a.id]);
+  // Pencarian tetap menemukan tiket yang sudah selesai.
+  expect(await nomor(noc, { cari: a.nomor })).toEqual([a.id]);
+  expect(await nomor(noc, { cari: a.nomor, status: "AKTIF" })).toEqual([]);
+  expect(await nomor(noc, { status: "SEMUA" })).toEqual([b.id, a.id]);
 });
 
 test("area baru langsung bisa login, dan kode kembar ditolak", async () => {

@@ -1,37 +1,51 @@
-import Link from "next/link";
 import type { ReactNode } from "react";
 import type { Pengguna } from "@/lib/auth";
+import { ringkasanHalaman } from "@/lib/halaman";
+import { LampuArea } from "./lampu";
+import { MenuAkun, MenuHp, MenuUtama } from "./menu";
 import { Lonceng } from "./notifikasi";
-import { TombolKeluar } from "./tombol-keluar";
 
-export function Kerangka({ pengguna, judul, children }: { pengguna: Pengguna; judul: string; children: ReactNode }) {
-  const menu =
-    pengguna.peran === "NOC"
-      ? [["/noc", "Tiket"], ["/noc/area", "Area"], ["/noc/petugas", "Petugas"], ["/akun", "Password"]]
-      : [["/tiket", "Tiket"], ["/akun", "Password"]];
+type Props = { pengguna: Pengguna; judul: string; aksi?: ReactNode; areaDipilih?: number; children: ReactNode };
+
+export async function Kerangka({ pengguna, judul, aksi, areaDipilih, children }: Props) {
+  const area = pengguna.peran === "NOC" ? (await ringkasanHalaman(pengguna)).area : [];
+  const pemilik = pengguna.area?.nama ?? "Semua area";
   return (
-    <>
-      <header className="relative border-b border-garis bg-white">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-4 px-4 py-2">
-          <p className="mr-auto py-1">
-            <span className="font-bold text-utama">Spacenet NOC</span>
-            <span className="block text-sm text-redup sm:ml-3 sm:inline sm:text-base">{pengguna.area?.kode ?? "Semua area"}</span>
-          </p>
-          <div className="sm:order-last"><Lonceng /></div>
-          <nav aria-label="Menu utama" className="-ml-2 flex w-full flex-wrap items-center sm:w-auto sm:gap-2">
-            {menu.map(([href, label]) => (
-              <Link key={href} href={href} className="inline-flex min-h-11 items-center px-2 font-medium hover:underline">
-                {label}
-              </Link>
-            ))}
-            <TombolKeluar />
-          </nav>
+    <div className="relative lg:grid lg:grid-cols-[248px_minmax(0,1fr)]">
+      <aside className="sticky top-0 hidden h-dvh flex-col overflow-y-auto border-r border-garis bg-white px-4 py-5 lg:flex">
+        <div className="mb-6 px-2">
+          <p className="text-[17px] font-semibold">Spacenet NOC</p>
+          <p className="text-sm text-halus">{pemilik}</p>
         </div>
-      </header>
-      <main className="mx-auto max-w-6xl px-4 py-8">
-        <h1 className="mb-6 text-2xl font-bold">{judul}</h1>
-        {children}
-      </main>
-    </>
+        <MenuUtama peran={pengguna.peran} />
+        {area.length > 0 && (
+          <section aria-labelledby="judul-lampu" className="mt-6 mb-6">
+            <h2 id="judul-lampu" className="mb-2 px-2 text-[13px] text-halus">Tiket aktif per area</h2>
+            <LampuArea area={area} dipilih={areaDipilih} />
+          </section>
+        )}
+        <div className="mt-auto"><MenuAkun /></div>
+      </aside>
+      <div className="min-w-0">
+        <header className="relative border-b border-garis bg-white lg:hidden">
+          <div className="flex min-h-14 items-center gap-1 px-4">
+            <MenuHp peran={pengguna.peran} />
+            <p className="mr-auto min-w-0 pr-24 font-semibold">
+              Spacenet NOC
+              <span className="block truncate text-[13px] leading-4 font-normal text-halus">{pemilik}</span>
+            </p>
+          </div>
+        </header>
+        <main className="mx-auto max-w-[1280px] px-4 pt-5 pb-12 lg:px-8 lg:pt-6">
+          <div className="mb-5 flex flex-wrap items-center gap-x-3 gap-y-2 lg:pr-48">
+            <h1 className="min-w-0 flex-1 basis-60 text-2xl leading-8 font-medium break-words">{judul}</h1>
+            {aksi}
+          </div>
+          {children}
+        </main>
+      </div>
+      {/* Satu lonceng untuk HP dan desktop, ditempatkan di pojok kanan atas. */}
+      <div className="absolute top-1.5 right-3 z-20 lg:top-5 lg:right-7"><Lonceng /></div>
+    </div>
   );
 }

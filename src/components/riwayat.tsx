@@ -14,8 +14,8 @@ function kalimat({ aksi, nilaiLama, nilaiBaru }: Log) {
 
 export function Riwayat({ log }: { log: Log[] }) {
   return (
-    <details className="panel p-4">
-      <summary className="cursor-pointer font-semibold">Riwayat ({log.length})</summary>
+    <details className="p-4">
+      <summary className="cursor-pointer font-medium">Riwayat ({log.length})</summary>
       <ol className="mt-3 space-y-3">
         {log.map((l) => (
           <li key={l.id} className="text-sm">

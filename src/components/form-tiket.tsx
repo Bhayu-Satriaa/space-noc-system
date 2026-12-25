@@ -22,11 +22,11 @@ export function FormTiket() {
         if (tiket) router.replace(`/tiket/${tiket.nomor}`);
       }}
     >
-      <label className="block font-medium">
+      <label className="label">
         Judul
         <input name="judul" className="kolom" required maxLength={MAKS_JUDUL} placeholder="Contoh: Internet mati di Gedung A" />
       </label>
-      <label className="block font-medium">
+      <label className="label">
         Kategori
         <select name="kategori" className="kolom" required defaultValue="">
           <option value="" disabled>Pilih kategori</option>
@@ -35,11 +35,11 @@ export function FormTiket() {
           ))}
         </select>
       </label>
-      <label className="block font-medium">
+      <label className="label">
         Lokasi
         <input name="lokasi" className="kolom" required maxLength={MAKS_LOKASI} placeholder="Gedung, lantai, atau ruangan" />
       </label>
-      <label className="block font-medium">
+      <label className="label">
         Deskripsi
         <textarea name="deskripsi" className="kolom py-2" rows={6} required maxLength={MAKS_TEKS} placeholder="Apa yang terjadi, dan sejak kapan?" />
       </label>

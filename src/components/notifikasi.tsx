@@ -1,5 +1,6 @@
 "use client";
 
+import { Bell, Volume2, VolumeX, X } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from "react";
@@ -174,26 +175,26 @@ export function PenyediaNotifikasi({ children }: { children: ReactNode }) {
   return (
     <Konteks value={{ terbaru, belumDibaca, koneksi, tandaiSemua: () => void tandai({ semua: true }), suara }}>
       {koneksi === "terputus" && (
-        <p role="status" className="bg-[#fde9c8] px-4 py-2 text-center text-[#6b4300]">
+        <p role="status" className="bg-[#fbeecd] px-4 py-2 text-center text-waspada">
           Koneksi terputus. Tiket baru belum bisa muncul, sedang menyambung ulang…
         </p>
       )}
       {koneksi === "berakhir" && (
         <p role="alert" className="bg-[#f8dcd9] px-4 py-2 text-center text-bahaya">
-          Sesi berakhir. <a href="/login" className="font-semibold underline">Login lagi</a>
+          Sesi berakhir. <a href="/login" className="font-medium underline">Login lagi</a>
         </p>
       )}
       {children}
       <ul aria-live="polite" className="pointer-events-none fixed inset-x-4 bottom-4 z-20 space-y-3 sm:left-auto sm:w-96">
         {popup.map((n) => (
-          <li key={n.id} className="panel pointer-events-auto flex items-start gap-2 border-l-4 border-l-utama p-3 shadow-lg">
+          <li key={n.id} className="panel pointer-events-auto flex items-start gap-2 py-3 pr-2 pl-4 shadow-[0_8px_24px_rgba(0,0,0,0.12)]">
             <Link href={n.url} onClick={() => tutupPopup(n.id)} className="min-w-0 flex-1 hover:underline">
-              <span className="block font-semibold text-utama">{LABEL_JENIS[n.jenis]}</span>
+              <span className="block text-sm text-utama">{LABEL_JENIS[n.jenis]}</span>
               <span className="line-clamp-2 font-medium break-words">{n.judul}</span>
               <span className="block text-sm text-redup">{n.nomor}</span>
             </Link>
-            <button className="min-h-11 cursor-pointer px-2 font-medium hover:underline" aria-label={`Tutup notifikasi ${n.nomor}`} onClick={() => tutupPopup(n.id)}>
-              Tutup
+            <button className="inline-flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-lg text-redup transition-colors hover:bg-angkat lg:size-9" aria-label={`Tutup notifikasi ${n.nomor}`} onClick={() => tutupPopup(n.id)}>
+              <X size={18} strokeWidth={1.5} aria-hidden="true" />
             </button>
           </li>
         ))}
@@ -228,47 +229,46 @@ export function Lonceng() {
 
   if (!k) return null;
   return (
-    <div ref={wadah} className="flex items-center sm:relative">
+    <div ref={wadah} className="flex items-center gap-1 sm:relative">
       <button
         data-tombol-suara
-        className="min-h-11 cursor-pointer px-2 text-sm font-medium text-redup hover:underline"
+        className="inline-flex min-h-11 min-w-11 cursor-pointer items-center justify-center gap-2 rounded-lg px-2 text-sm text-redup transition-colors hover:bg-angkat lg:min-h-10"
         aria-label={k.suara.aktif ? "Suara aktif, matikan" : "Aktifkan suara"}
         onClick={() => void k.suara.ubah()}
       >
-        {k.suara.aktif ? "Suara aktif" : "Aktifkan suara"}
+        {k.suara.aktif ? <Volume2 size={18} strokeWidth={1.5} aria-hidden="true" /> : <VolumeX size={18} strokeWidth={1.5} aria-hidden="true" />}
+        <span className="hidden sm:inline">{k.suara.aktif ? "Suara aktif" : "Aktifkan suara"}</span>
       </button>
       <button
         ref={tombol}
-        className="relative inline-flex size-11 cursor-pointer items-center justify-center rounded-md hover:bg-dasar"
+        className="relative inline-flex size-11 cursor-pointer items-center justify-center rounded-lg text-redup transition-colors hover:bg-angkat lg:size-10"
         aria-expanded={buka}
         aria-label={`Notifikasi, ${k.belumDibaca} belum dibaca`}
         onClick={() => setBuka(!buka)}
       >
-        <svg viewBox="0 0 24 24" className="size-6" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-          <path d="M6 9a6 6 0 0 1 12 0c0 6 2.5 7 2.5 7h-17S6 15 6 9M10 20a2.2 2.2 0 0 0 4 0" />
-        </svg>
+        <Bell size={20} strokeWidth={1.5} aria-hidden="true" />
         {k.belumDibaca > 0 && (
-          <span className="absolute top-0.5 right-0 min-w-5 rounded-full bg-bahaya px-1 text-center text-xs leading-5 font-bold text-white">
+          <span className="absolute top-0.5 right-0 min-w-5 rounded-full bg-bahaya px-1 text-center text-xs leading-5 font-medium text-white tabular-nums">
             {k.belumDibaca > 99 ? "99+" : k.belumDibaca}
           </span>
         )}
       </button>
       {buka && (
-        <section aria-label="Notifikasi" className="panel absolute inset-x-4 top-full z-10 mt-1 max-h-[70dvh] overflow-y-auto shadow-lg sm:inset-x-auto sm:right-0 sm:w-96">
+        <section aria-label="Notifikasi" className="panel fixed inset-x-4 top-16 z-10 max-h-[70dvh] overflow-y-auto shadow-[0_8px_24px_rgba(0,0,0,0.08)] sm:absolute sm:inset-x-auto sm:top-full sm:right-0 sm:mt-1 sm:w-96">
           <div className="flex items-center justify-between gap-2 border-b border-garis px-4 py-1">
-            <h2 className="font-semibold">Notifikasi</h2>
+            <h2 className="font-medium">Notifikasi</h2>
             <button className="min-h-11 cursor-pointer text-sm font-medium text-utama hover:underline disabled:cursor-default disabled:text-redup disabled:no-underline" disabled={k.belumDibaca === 0} onClick={k.tandaiSemua}>
               Tandai semua dibaca
             </button>
           </div>
           {k.terbaru.length === 0 ? (
-            <p className="px-4 py-8 text-center text-redup">Belum ada notifikasi.</p>
+            <p className="px-4 py-8 text-center text-redup">Belum ada notifikasi</p>
           ) : (
             <ul className="divide-y divide-garis">
               {k.terbaru.map((n) => (
                 <li key={n.id}>
-                  <Link href={n.url} onClick={() => setBuka(false)} className={`block px-4 py-3 hover:bg-dasar ${n.dibaca ? "" : "bg-[#e8f3f5]"}`}>
-                    <span className={`block ${n.dibaca ? "" : "font-semibold"}`}>
+                  <Link href={n.url} onClick={() => setBuka(false)} className={`block px-4 py-3 transition-colors hover:bg-angkat focus-visible:-outline-offset-2 ${n.dibaca ? "" : "garis-kiri bg-dasar before:bg-utama"}`}>
+                    <span className={`block ${n.dibaca ? "" : "font-medium"}`}>
                       {LABEL_JENIS[n.jenis]}
                       {!n.dibaca && <span className="sr-only"> (belum dibaca)</span>}
                     </span>

@@ -27,17 +27,17 @@ export function FormPassword({ areaId }: { areaId?: number }) {
       }}
     >
       {!reset && (
-        <label className="block font-medium">
+        <label className="label">
           Password lama
           <input name="lama" type="password" className="kolom" autoComplete="current-password" required maxLength={128} />
         </label>
       )}
-      <label className="block font-medium">
+      <label className="label">
         Password baru
         <input name="baru" type="password" className="kolom" autoComplete="new-password" required minLength={8} maxLength={128} />
         <span className="text-sm font-normal text-redup">Minimal 8 karakter</span>
       </label>
-      <label className="block font-medium">
+      <label className="label">
         Ulangi password baru
         <input name="ulangi" type="password" className="kolom" autoComplete="new-password" required maxLength={128} />
       </label>

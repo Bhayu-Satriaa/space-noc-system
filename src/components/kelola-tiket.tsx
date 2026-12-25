@@ -38,8 +38,8 @@ export function KelolaTiket(props: {
   };
 
   return (
-    <section className="panel space-y-4 p-4">
-      <h2 className="font-semibold">Kelola tiket</h2>
+    <section className="space-y-3 p-4">
+      <h2 className="font-medium">Kelola tiket</h2>
       {baru && petugas.length === 0 ? (
         <p>Belum ada petugas aktif. <a href="/noc/petugas" className="font-medium text-utama underline">Tambah petugas</a> dulu untuk mengambil tiket ini.</p>
       ) : (
@@ -51,7 +51,7 @@ export function KelolaTiket(props: {
               void aksi({ aksi: "ambil", petugasId: new FormData(e.currentTarget).get("petugasId") });
             }}
           >
-            <label className="block text-sm font-medium">
+            <label className="label">
               Petugas
               <select name="petugasId" className="kolom" required defaultValue="">
                 <option value="" disabled>Pilih petugas</option>
@@ -65,7 +65,7 @@ export function KelolaTiket(props: {
       {LANJUTAN_NOC[status].length > 0 && (
         <div className="flex flex-wrap gap-2">
           {LANJUTAN_NOC[status].map((ke) => (
-            <button key={ke} className={`${ke === "SELESAI" ? "tombol" : "tombol-sekunder"} grow`} disabled={mengirim} onClick={() => void aksi({ aksi: "status", status: ke })}>
+            <button key={ke} className={"tombol-sekunder grow"} disabled={mengirim} onClick={() => void aksi({ aksi: "status", status: ke })}>
               {labelPindah(status, ke)}
             </button>
           ))}
@@ -74,20 +74,20 @@ export function KelolaTiket(props: {
       {/* key: isian mengikuti perubahan dari perangkat lain */}
       <form
         key={`${prioritas}-${petugasId}-${status}`}
-        className="space-y-3 border-t border-garis pt-4"
+        className="space-y-3"
         onSubmit={(e) => {
           e.preventDefault();
           void aksi({ aksi: "atur", ...Object.fromEntries(new FormData(e.currentTarget)) });
         }}
       >
-        <label className="block text-sm font-medium">
+        <label className="label">
           Prioritas
           <select name="prioritas" className="kolom" defaultValue={prioritas}>
             {Object.entries(LABEL_PRIORITAS).map(([nilai, label]) => <option key={nilai} value={nilai}>{label}</option>)}
           </select>
         </label>
         {!baru && (
-          <label className="block text-sm font-medium">
+          <label className="label">
             Petugas
             <select name="petugasId" className="kolom" required defaultValue={petugasId ?? ""}>
               {!petugasId && <option value="" disabled>Pilih petugas</option>}
