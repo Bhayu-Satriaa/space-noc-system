@@ -1,6 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
+import { useState } from "react";
 import type { Prioritas, StatusTiket } from "@/generated/prisma/enums";
 import { LANJUTAN_NOC } from "@/lib/alur";
 import { LABEL_PRIORITAS } from "@/lib/label";
@@ -18,6 +19,22 @@ export function OpsiPetugas({ petugas }: { petugas: PilihanPetugas }) {
   return petugas.map((p) => <option key={p.id} value={p.id}>{p.nama}</option>);
 }
 
+/** Meminta konfirmasi dulu, karena tiket yang ditutup tidak bisa dibuka lagi. */
+function TutupTiket({ mengirim, onTutup }: { mengirim: boolean; onTutup: () => void }) {
+  const [yakin, setYakin] = useState(false);
+  if (!yakin)
+    return <button className="tombol-sekunder w-full text-bahaya" disabled={mengirim} onClick={() => setYakin(true)}>Tutup tiket</button>;
+  return (
+    <div role="group" aria-label="Konfirmasi tutup tiket" className="space-y-3">
+      <p>Tutup tiket ini? Tiket tidak bisa dibuka atau dibalas lagi, dan area akan diberi tahu.</p>
+      <div className="flex flex-wrap gap-2">
+        <button className="tombol grow bg-bahaya hover:bg-[#8a1d15]" disabled={mengirim} onClick={onTutup}>Ya, tutup</button>
+        <button className="tombol-sekunder grow" autoFocus onClick={() => setYakin(false)}>Batal</button>
+      </div>
+    </div>
+  );
+}
+
 export function KelolaTiket(props: {
   id: number;
   status: StatusTiket;
@@ -30,6 +47,7 @@ export function KelolaTiket(props: {
   const { kirim, mengirim, kesalahan } = useKirim();
   if (status === "DITUTUP") return null;
   const baru = status === "BARU";
+  const lanjutan = LANJUTAN_NOC[status].filter((s) => s !== "DITUTUP");
 
   const aksi = async (isi: object) => {
     await kirim(`/api/tickets/${id}/aksi`, isi);
@@ -62,10 +80,10 @@ export function KelolaTiket(props: {
           </form>
         )
       )}
-      {LANJUTAN_NOC[status].length > 0 && (
+      {lanjutan.length > 0 && (
         <div className="flex flex-wrap gap-2">
-          {LANJUTAN_NOC[status].map((ke) => (
-            <button key={ke} className={"tombol-sekunder grow"} disabled={mengirim} onClick={() => void aksi({ aksi: "status", status: ke })}>
+          {lanjutan.map((ke) => (
+            <button key={ke} className="tombol-sekunder grow" disabled={mengirim} onClick={() => void aksi({ aksi: "status", status: ke })}>
               {labelPindah(status, ke)}
             </button>
           ))}
@@ -97,6 +115,8 @@ export function KelolaTiket(props: {
         )}
         <button className="tombol-sekunder w-full" disabled={mengirim}>Simpan perubahan</button>
       </form>
+      {/* key: konfirmasi dibatalkan jika statusnya berubah dari perangkat lain */}
+      <TutupTiket key={status} mengirim={mengirim} onTutup={() => void aksi({ aksi: "status", status: "DITUTUP" })} />
       {kesalahan && <p role="alert" className="text-bahaya">{kesalahan}</p>}
     </section>
   );

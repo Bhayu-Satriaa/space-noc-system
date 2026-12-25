@@ -66,7 +66,6 @@ test("perpindahan status mengikuti alur PRD", async () => {
   expect(await ke("DIPROSES")).toBe(409);
   expect(await ke("SELESAI")).toBe(409);
   await aksi("noc", id, { aksi: "ambil", petugasId: andi });
-  expect(await ke("DITUTUP")).toBe(409);
   expect(await ke("BARU")).toBe(409);
   expect(await ke("ngawur")).toBe(400);
   expect(await ke("MENUNGGU_CUSTOMER")).toBe(200);
@@ -76,6 +75,22 @@ test("perpindahan status mengikuti alur PRD", async () => {
   expect((await tiket(id)).diselesaikan).not.toBeNull();
   expect(await ke("DIPROSES")).toBe(200);
   expect((await tiket(id)).diselesaikan).toBeNull();
+});
+
+test("NOC bisa menutup tiket dari status apa pun, dan area diberi tahu", async () => {
+  for (const awal of ["BARU", "DIPROSES", "MENUNGGU_CUSTOMER", "SELESAI"] as const) {
+    const { id } = await buatOk("unmul");
+    await db.ticket.update({ where: { id }, data: { status: awal } });
+    const tutup = { aksi: "status", status: "DITUTUP" };
+    expect(await status("unmul", id, tutup)).toBe(403);
+    expect(await status("noc", id, tutup)).toBe(200);
+    expect(await tiket(id)).toMatchObject({ status: "DITUTUP", ditutup: expect.any(Date) });
+    expect(await db.ticketLog.count({ where: { ticketId: id, nilaiLama: awal, nilaiBaru: "DITUTUP", userId: { not: null } } })).toBe(1);
+    // Tidak bisa ditutup dua kali atau dibuka lagi.
+    expect(await status("noc", id, tutup)).toBe(409);
+    expect(await status("noc", id, { aksi: "status", status: "DIPROSES" })).toBe(409);
+  }
+  expect(await notif("unmul")).toEqual(Array(4).fill("STATUS_BERUBAH"));
 });
 
 test("area mengonfirmasi, dan tiket yang ditutup tidak bisa diubah lagi", async () => {

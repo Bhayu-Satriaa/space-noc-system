@@ -10,9 +10,9 @@ export const HARI_TUTUP_OTOMATIS = 3;
 
 /** Perpindahan status oleh NOC. Baru -> Diproses hanya lewat aksi "ambil". */
 export const LANJUTAN_NOC: Record<StatusTiket, StatusTiket[]> = {
-  BARU: [],
-  DIPROSES: ["MENUNGGU_CUSTOMER", "SELESAI"],
-  MENUNGGU_CUSTOMER: ["DIPROSES"],
-  SELESAI: ["DIPROSES"],
+  BARU: ["DITUTUP"],
+  DIPROSES: ["MENUNGGU_CUSTOMER", "SELESAI", "DITUTUP"],
+  MENUNGGU_CUSTOMER: ["DIPROSES", "DITUTUP"],
+  SELESAI: ["DIPROSES", "DITUTUP"],
   DITUTUP: [],
 };

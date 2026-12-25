@@ -106,6 +106,7 @@ Prioritas: Rendah, Sedang, Tinggi, Kritis. Tiket baru dimulai dari Sedang dan ha
 | Menunggu Customer | Diproses | Area membalas (otomatis) atau NOC mengubah |
 | Diproses | Selesai | NOC menyelesaikan |
 | Selesai | Ditutup | Area mengonfirmasi, atau otomatis setelah 3 hari tanpa respons area **(usulan)** |
+| Semua selain Ditutup | Ditutup | NOC menutup tiket, dengan konfirmasi. Area mendapat notifikasi |
 | Selesai | Diproses | Area membuka kembali dengan menulis alasan, atau NOC membatalkan jika salah menandai **(usulan)** |
 
 Tiket yang sudah ditutup tidak bisa dibuka lagi. Customer membuat tiket baru.
