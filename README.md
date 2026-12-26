@@ -13,6 +13,7 @@ npm run db:up        # PostgreSQL di 127.0.0.1:5434
 npm run db:generate
 npm run db:migrate
 npm run db:seed      # membuat area dan akun awal
+npm run data:contoh  # opsional, tiket contoh selama setahun. Hapus lagi dengan: npm run data:contoh -- hapus
 npm run dev          # http://localhost:3000
 ```
 

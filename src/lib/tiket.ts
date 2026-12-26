@@ -69,7 +69,7 @@ export async function daftarTiket(pengguna: Pengguna, filter: FilterTiket = {}) 
         dibuat: true,
         petugas: { select: { nama: true } },
       },
-      orderBy: { id: "desc" },
+      orderBy: [{ dibuat: "desc" }, { id: "desc" }],
       skip: ((filter.halaman ?? 1) - 1) * PER_HALAMAN,
       take: PER_HALAMAN,
     }),
