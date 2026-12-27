@@ -11,7 +11,7 @@ import { login, penggunaDariToken } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { tutupOtomatis } from "@/lib/kelola";
 import { bacaFilter, type Parameter } from "@/lib/filter";
-import { daftarTiket, detailTiket, ringkasan } from "@/lib/tiket";
+import { daftarTiket, detailTiket, ringkasan, tiketTertua } from "@/lib/tiket";
 import { PNG, ambilFoto, balas, buatOk, folder, kirim, siapkanData } from "./bantuan";
 
 const json = (token: string, isi: unknown) =>
@@ -208,6 +208,23 @@ test("tab aktif menyembunyikan tiket selesai, kecuali untuk area yang perlu meng
   expect(await nomor(noc, { cari: a.nomor })).toEqual([a.id]);
   expect(await nomor(noc, { cari: a.nomor, status: "AKTIF" })).toEqual([]);
   expect(await nomor(noc, { status: "SEMUA" })).toEqual([b.id, a.id]);
+});
+
+test("pencarian mencakup lokasi, dan ringkasan NOC mengikuti area", async () => {
+  const a = await buatOk("unmul", { lokasi: "Rektorat lantai 3" });
+  const b = await buatOk("itk");
+  await db.ticket.update({ where: { id: b.id }, data: { prioritas: "KRITIS" } });
+  await db.ticket.update({ where: { id: a.id }, data: { dibuat: mundur(2) } });
+  const [noc, itk] = await Promise.all(["noc", "itk"].map(async (t) => (await penggunaDariToken(t))!));
+  const cari = async (p: typeof noc) => (await daftarTiket(p, bacaFilter({ cari: "rektorat" }))).tiket.map((t) => t.id);
+  expect([await cari(noc), await cari(itk)]).toEqual([[a.id], []]);
+  const r = await ringkasan(noc);
+  expect([r.kritis(), r.kritis(itk.areaId!), r.kritis(r.area.find((x) => x.kode === "UNMUL")!.id)]).toEqual([1, 1, 0]);
+  expect((await tiketTertua(noc))?.nomor).toBe(a.nomor);
+  // Akun area tidak bisa melihat tiket area lain, walaupun areaId-nya diisi.
+  expect(await tiketTertua(itk, (await db.area.findUniqueOrThrow({ where: { kode: "UNMUL" } })).id)).toBeNull();
+  await db.ticket.updateMany({ data: { status: "DITUTUP" } });
+  expect([(await ringkasan(noc)).kritis(), await tiketTertua(noc)]).toEqual([0, null]);
 });
 
 test("tab aktif mendahulukan prioritas tinggi, tab lain tetap menurut waktu", async () => {

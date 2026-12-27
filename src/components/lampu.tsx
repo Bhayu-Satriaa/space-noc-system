@@ -1,5 +1,6 @@
 import Link from "next/link";
 import type { ringkasan } from "@/lib/tiket";
+import { Memuat } from "./memuat";
 
 export type AreaRingkas = Awaited<ReturnType<typeof ringkasan>>["area"][number];
 
@@ -30,6 +31,7 @@ export function LampuArea({ area, dipilih, mendatar }: { area: AreaRingkas[]; di
               <span className="truncate">{a.kode}</span>
               <span className="ml-auto text-halus tabular-nums">{a.tiketAktif}</span>
               <span className="sr-only">tiket aktif. {arti}</span>
+              <Memuat />
             </Link>
           </li>
         );

@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import type { Pengguna } from "@/lib/auth";
 import { ringkasanHalaman } from "@/lib/halaman";
 import { LampuArea } from "./lampu";
+import { Logo } from "./logo";
 import { MenuAkun, MenuHp, MenuUtama } from "./menu";
 import { Lonceng } from "./notifikasi";
 
@@ -13,9 +14,12 @@ export async function Kerangka({ pengguna, judul, aksi, areaDipilih, children }:
   return (
     <div className="relative lg:grid lg:grid-cols-[248px_minmax(0,1fr)]">
       <aside className="gelap sticky top-0 hidden h-dvh flex-col overflow-y-auto px-4 py-5 lg:flex">
-        <div className="mb-6 px-2">
-          <p className="text-[17px] font-semibold">Spacenet NOC</p>
-          <p className="text-sm text-halus">{pemilik}</p>
+        <div className="mb-6 flex items-start gap-2.5 px-2">
+          <Logo className="mt-0.5 h-auto w-7" />
+          <div className="min-w-0">
+            <p className="text-[17px] font-semibold">Spacenet NOC</p>
+            <p className="text-sm text-halus">{pemilik}</p>
+          </div>
         </div>
         <MenuUtama peran={pengguna.peran} />
         {area.length > 0 && (
@@ -30,6 +34,7 @@ export async function Kerangka({ pengguna, judul, aksi, areaDipilih, children }:
         <header className="gelap relative lg:hidden">
           <div className="flex min-h-14 items-center gap-1 px-4">
             <MenuHp peran={pengguna.peran} />
+            <Logo className="mr-1.5 h-auto w-6" />
             <p className="mr-auto min-w-0 pr-24 font-semibold">
               Spacenet NOC
               <span className="block truncate text-[13px] leading-4 font-normal text-halus">{pemilik}</span>

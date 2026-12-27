@@ -33,6 +33,10 @@ const format = new Intl.DateTimeFormat("id-ID", {
 export const waktuWita = (waktu: Date) => `${format.format(waktu)} WITA`;
 
 const formatTanggal = new Intl.DateTimeFormat("id-ID", { dateStyle: "medium", timeZone: "Asia/Makassar" });
+const formatJam = new Intl.DateTimeFormat("id-ID", { timeStyle: "short", timeZone: "Asia/Makassar" });
+
+export const tanggalWita = (waktu: Date) => formatTanggal.format(waktu);
+export const jamWita = (waktu: Date) => `${formatJam.format(waktu)} WITA`;
 
 /** "12 mnt lalu". Lebih dari 30 hari ditulis sebagai tanggal. */
 export function usia(waktu: Date, sekarang: number) {

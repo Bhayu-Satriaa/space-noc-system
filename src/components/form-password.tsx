@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useKirim } from "./kirim";
+import { KolomPassword } from "./kolom-password";
 
 /** Tanpa areaId: ganti password sendiri. Dengan areaId: reset akun area oleh NOC. */
 export function FormPassword({ areaId }: { areaId?: number }) {
@@ -26,21 +27,9 @@ export function FormPassword({ areaId }: { areaId?: number }) {
         }
       }}
     >
-      {!reset && (
-        <label className="label">
-          Password lama
-          <input name="lama" type="password" className="kolom" autoComplete="current-password" required maxLength={128} />
-        </label>
-      )}
-      <label className="label">
-        Password baru
-        <input name="baru" type="password" className="kolom" autoComplete="new-password" required minLength={8} maxLength={128} />
-        <span className="text-sm font-normal text-redup">Minimal 8 karakter</span>
-      </label>
-      <label className="label">
-        Ulangi password baru
-        <input name="ulangi" type="password" className="kolom" autoComplete="new-password" required maxLength={128} />
-      </label>
+      {!reset && <KolomPassword label="Password lama" name="lama" autoComplete="current-password" />}
+      <KolomPassword label="Password baru" name="baru" autoComplete="new-password" minLength={8} bantuan="Minimal 8 karakter" />
+      <KolomPassword label="Ulangi password baru" name="ulangi" autoComplete="new-password" />
       {kesalahan && <p role="alert" className="text-bahaya">{kesalahan}</p>}
       {berhasil && (
         <p role="status" className="text-sukses">

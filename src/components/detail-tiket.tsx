@@ -1,14 +1,16 @@
 import { ArrowLeft } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { Fragment } from "react";
 import type { Pengguna } from "@/lib/auth";
 import { db } from "@/lib/db";
-import { LABEL_KATEGORI, LABEL_PRIORITAS, LABEL_STATUS, waktuWita } from "@/lib/label";
+import { LABEL_KATEGORI, LABEL_PRIORITAS, LABEL_STATUS, jamWita, tanggalWita, waktuWita } from "@/lib/label";
 import { detailTiket, riwayatTiket } from "@/lib/tiket";
 import { TandaPrioritas, TeksStatus } from "./daftar-tiket";
 import { FormBalasan } from "./form-balasan";
 import { KelolaTiket } from "./kelola-tiket";
 import { Kerangka } from "./kerangka";
+import { Memuat } from "./memuat";
 import { PanelTiket } from "./panel-tiket";
 import { Riwayat } from "./riwayat";
 import { TanggapanArea } from "./tanggapan-area";
@@ -28,15 +30,15 @@ function Foto({ foto }: { foto: { id: number; namaFile: string }[] }) {
   );
 }
 
-type IsiPesan = { pengirim: string; noc?: boolean; waktu: Date; isi: string; foto: { id: number; namaFile: string }[]; internal?: boolean };
+type IsiPesan = { pengirim: string; noc?: boolean; /** Ditulis oleh akun yang sedang membuka tiket, jadi di sisi kanan. */ sendiri: boolean; waktu: Date; isi: string; foto: { id: number; namaFile: string }[]; internal?: boolean };
 
-function Pesan({ pengirim, noc, waktu, isi, foto, internal }: IsiPesan) {
+function Pesan({ pengirim, noc, sendiri, waktu, isi, foto, internal }: IsiPesan) {
   return (
-    <li className={`px-4 py-4 lg:px-5 ${internal ? "bg-catatan" : noc ? "bg-balasan" : ""}`}>
+    <li className={`w-fit max-w-[92%] rounded-xl px-4 py-2.5 lg:max-w-[80%] ${sendiri ? "ml-auto rounded-br-sm" : "rounded-bl-sm"} ${internal ? "bg-catatan" : noc ? "bg-balasan" : "bg-dasar"}`}>
       <p className="flex flex-wrap items-baseline gap-x-2.5">
         <span className={`font-medium ${noc ? "text-utama" : ""}`}>{pengirim}</span>
         {internal && <span className="text-sm font-medium text-waspada">Catatan internal</span>}
-        <span className="text-sm text-halus">{waktuWita(waktu)}</span>
+        <span className="text-sm text-halus">{jamWita(waktu)}</span>
       </p>
       <p className="mt-1 max-w-[72ch] break-words whitespace-pre-wrap">{isi}</p>
       <Foto foto={foto} />
@@ -73,12 +75,29 @@ export async function DetailTiket({ pengguna, nomor }: { pengguna: Pengguna; nom
       ? [["Kontak PIC", [t.area.namaPic, t.area.waPic].filter(Boolean).join(", ")]]
       : []),
   ];
+  const pesan: (IsiPesan & { id: number })[] = [
+    { id: 0, pengirim: t.area.kode, sendiri: !noc, waktu: t.dibuat, isi: t.deskripsi, foto: t.attachments },
+    ...t.messages.map((m) => {
+      const dariNoc = m.user.peran === "NOC";
+      return {
+        id: m.id,
+        pengirim: dariNoc ? (m.petugas ? `${m.petugas.nama}, NOC` : "NOC") : (m.user.area?.kode ?? ""),
+        noc: dariNoc,
+        sendiri: dariNoc === noc,
+        waktu: m.dibuat,
+        isi: m.isi,
+        foto: m.attachments,
+        internal: m.internal,
+      };
+    }),
+  ];
   return (
     <Kerangka pengguna={pengguna} judul={t.judul}>
       <p className="-mt-3 mb-5 flex flex-wrap items-center gap-x-3 text-redup">
         <Link href={noc ? "/noc" : "/tiket"} className="-ml-1 inline-flex min-h-11 items-center gap-1.5 rounded-lg px-1 font-medium text-utama hover:underline lg:min-h-8">
           <ArrowLeft size={18} strokeWidth={1.5} aria-hidden="true" />
           Daftar tiket
+          <Memuat />
         </Link>
         <span className="tabular-nums">{t.nomor}</span>
         <TeksStatus status={t.status} />
@@ -98,19 +117,18 @@ export async function DetailTiket({ pengguna, nomor }: { pengguna: Pengguna; nom
           {noc && <Riwayat log={log} />}
         </PanelTiket>
         <div className="min-w-0 space-y-5">
-          <ol aria-label="Percakapan" className="panel divide-y divide-garis overflow-hidden">
-            <Pesan pengirim={t.area.kode} waktu={t.dibuat} isi={t.deskripsi} foto={t.attachments} />
-            {t.messages.map((m) => (
-              <Pesan
-                key={m.id}
-                noc={m.user.peran === "NOC"}
-                pengirim={m.user.peran === "NOC" ? (m.petugas ? `${m.petugas.nama}, NOC` : "NOC") : (m.user.area?.kode ?? "")}
-                waktu={m.dibuat}
-                isi={m.isi}
-                foto={m.attachments}
-                internal={m.internal}
-              />
-            ))}
+          <ol aria-label="Percakapan" className="panel space-y-3 p-4 lg:p-5">
+            {pesan.map((p, i) => {
+              const tanggal = tanggalWita(p.waktu);
+              return (
+                <Fragment key={p.id}>
+                  {(i === 0 || tanggal !== tanggalWita(pesan[i - 1].waktu)) && (
+                    <li className="flex items-center gap-3 text-[13px] text-halus before:h-px before:flex-1 before:bg-garis after:h-px after:flex-1 after:bg-garis">{tanggal}</li>
+                  )}
+                  <Pesan {...p} />
+                </Fragment>
+              );
+            })}
           </ol>
           {!noc && t.status === "SELESAI" && <TanggapanArea id={t.id} />}
           {t.status === "DITUTUP" ? (

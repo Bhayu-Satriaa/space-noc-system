@@ -1,6 +1,7 @@
 "use client";
 
 import { useKirim } from "./kirim";
+import { KolomPassword } from "./kolom-password";
 
 export function FormLogin() {
   const { kirim, mengirim, kesalahan } = useKirim();
@@ -19,10 +20,7 @@ export function FormLogin() {
         Username
         <input name="username" className="kolom" autoComplete="username" autoCapitalize="none" required maxLength={100} />
       </label>
-      <label className="label">
-        Password
-        <input name="password" type="password" className="kolom" autoComplete="current-password" required maxLength={128} />
-      </label>
+      <KolomPassword label="Password" name="password" autoComplete="current-password" />
       {kesalahan && <p role="alert" className="text-bahaya">{kesalahan}</p>}
       <button className="tombol w-full" disabled={mengirim}>{mengirim ? "Memeriksa…" : "Masuk"}</button>
     </form>

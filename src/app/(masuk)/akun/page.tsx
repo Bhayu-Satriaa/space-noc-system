@@ -12,7 +12,7 @@ export default async function Halaman() {
       <p className="mb-6 max-w-prose text-redup">
         Akun ini dipakai bersama. Setelah diganti, beri tahu password barunya ke rekan yang juga memakainya.
       </p>
-      <FormPassword />
+      <div className="panel max-w-xl p-4 lg:p-5"><FormPassword /></div>
     </Kerangka>
   );
 }

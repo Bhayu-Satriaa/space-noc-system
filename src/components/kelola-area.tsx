@@ -1,9 +1,11 @@
 "use client";
 
+import { Plus } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { FormPassword } from "./form-password";
 import { useKirim } from "./kirim";
+import { KolomPassword } from "./kolom-password";
 
 type Area = {
   id: number;
@@ -49,11 +51,7 @@ function FormArea({ area, onSelesai }: { area?: Area; onSelesai: () => void }) {
           Area aktif. Jika dimatikan, akunnya tidak bisa login.
         </label>
       ) : (
-        <label className="label">
-          Password awal
-          <input name="password" type="password" className="kolom" autoComplete="new-password" required minLength={8} maxLength={128} />
-          <span className="text-sm font-normal text-redup">Minimal 8 karakter</span>
-        </label>
+        <KolomPassword label="Password awal" name="password" autoComplete="new-password" minLength={8} bantuan="Minimal 8 karakter" />
       )}
       {kesalahan && <p role="alert" className="text-bahaya">{kesalahan}</p>}
       <div className="flex flex-wrap gap-2">
@@ -63,6 +61,8 @@ function FormArea({ area, onSelesai }: { area?: Area; onSelesai: () => void }) {
     </form>
   );
 }
+
+const KOLOM = "lg:grid lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)_112px_236px] lg:items-center lg:gap-4";
 
 export function KelolaArea({ area }: { area: Area[] }) {
   // "baru", "ubah-<id>", atau "password-<id>"
@@ -77,28 +77,39 @@ export function KelolaArea({ area }: { area: Area[] }) {
             <FormArea onSelesai={() => setBuka(null)} />
           </section>
         ) : (
-          <button className="tombol" onClick={() => setBuka("baru")}>Tambah area</button>
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <p className="text-redup">Setiap area punya satu akun yang dipakai bersama.</p>
+            <button className="tombol" onClick={() => setBuka("baru")}><Plus size={18} strokeWidth={1.5} aria-hidden="true" />Tambah area</button>
+          </div>
         )}
       </div>
-      <ul className="panel divide-y divide-garis">
+      <div className="panel overflow-hidden">
+      <div aria-hidden="true" className={`hidden h-9 border-b border-garis bg-kepala px-4 text-[13px] font-medium text-redup ${KOLOM}`}>
+        <span>Area</span><span>PIC</span><span>Username</span>
+      </div>
+      <ul className="divide-y divide-garis">
         {area.map((a) => (
           <li key={a.id} className="px-4 py-4">
-            <div className="flex flex-wrap items-center gap-3">
-              <div className="min-w-0 flex-1 basis-64">
+            <div className={KOLOM}>
+              <div className="min-w-0">
                 <p className="font-medium break-words">{a.nama} {!a.aktif && <span className="font-normal text-bahaya">(nonaktif)</span>}</p>
-                <p className="text-sm break-words text-redup">{a.kode} · {a.kota} · Username: {a.username ?? "belum ada"}</p>
-                <p className="text-sm break-words text-redup">PIC: {[a.namaPic, a.waPic].filter(Boolean).join(", ") || "belum diisi"}</p>
+                <p className="text-sm break-words text-redup">{a.kode} · {a.kota}</p>
               </div>
+              <p className="min-w-0 text-sm break-words text-redup lg:text-[15px]"><span className="lg:sr-only">PIC: </span>{[a.namaPic, a.waPic].filter(Boolean).join(", ") || <span className="text-halus">Belum diisi</span>}</p>
+              <p className="min-w-0 text-sm break-words text-redup lg:text-[15px]"><span className="lg:sr-only">Username: </span>{a.username ?? <span className="text-halus">Belum ada</span>}</p>
+              <div className="flex flex-wrap gap-2 max-lg:mt-3 lg:justify-end">
               <button className="tombol-sekunder" aria-expanded={buka === `ubah-${a.id}`} aria-label={`Ubah ${a.nama}`} onClick={() => ganti(`ubah-${a.id}`)}>Ubah</button>
               {a.username && (
                 <button className="tombol-sekunder" aria-expanded={buka === `password-${a.id}`} aria-label={`Reset password ${a.nama}`} onClick={() => ganti(`password-${a.id}`)}>Reset password</button>
               )}
+              </div>
             </div>
             {buka === `ubah-${a.id}` && <div className="mt-4"><FormArea area={a} onSelesai={() => setBuka(null)} /></div>}
             {buka === `password-${a.id}` && <div className="mt-4"><FormPassword areaId={a.id} /></div>}
           </li>
         ))}
       </ul>
+      </div>
     </>
   );
 }

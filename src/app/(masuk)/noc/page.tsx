@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { DaftarTiket } from "@/components/daftar-tiket";
 import { Kerangka } from "@/components/kerangka";
 import { LampuArea } from "@/components/lampu";
+import { RingkasNoc } from "@/components/ringkas-noc";
 import { bacaFilter, type Parameter } from "@/lib/filter";
 import { ringkasanHalaman, wajibLogin } from "@/lib/halaman";
 
@@ -19,6 +20,7 @@ export default async function Halaman({ searchParams }: { searchParams: Promise<
       <section aria-label="Tiket aktif per area" className="mb-2 lg:hidden">
         <LampuArea area={area} dipilih={areaId} mendatar />
       </section>
+      <RingkasNoc pengguna={pengguna} areaId={dipilih?.id} />
       <DaftarTiket pengguna={pengguna} parameter={parameter} />
     </Kerangka>
   );

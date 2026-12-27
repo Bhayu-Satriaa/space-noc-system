@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
 import type { Peran } from "@/generated/prisma/enums";
+import { Memuat } from "./memuat";
 import { TombolKeluar } from "./tombol-keluar";
 
 const IKON = { size: 18, strokeWidth: 1.5, "aria-hidden": true, className: "shrink-0" } as const;
@@ -27,6 +28,7 @@ function Tautan({ href, label, Ikon }: { href: string; label: string; Ikon: type
     <Link href={href} aria-current={aktif ? "page" : undefined} className={`${BARIS} aria-[current]:bg-aktif aria-[current]:font-medium aria-[current]:text-white`}>
       <Ikon {...IKON} />
       {label}
+      <Memuat />
     </Link>
   );
 }

@@ -50,6 +50,7 @@ export async function daftarTiket(pengguna: Pengguna, filter: FilterTiket = {}) 
             OR: [
               { nomor: { contains, mode: "insensitive" } },
               { judul: { contains, mode: "insensitive" } },
+              { lokasi: { contains, mode: "insensitive" } },
             ],
           }
         : {},
@@ -156,12 +157,23 @@ export async function ringkasan(pengguna: Pengguna) {
   return {
     perStatus: (status: StatusTiket, areaId?: number) =>
       jumlah((b) => b.status === status && (areaId === undefined || b.areaId === areaId)),
+    kritis: (areaId?: number) =>
+      jumlah((b) => aktif(b) && b.prioritas === "KRITIS" && (areaId === undefined || b.areaId === areaId)),
     area: area.map((a) => ({
       ...a,
       tiketAktif: jumlah((b) => b.areaId === a.id && aktif(b)),
       adaKritis: baris.some((b) => b.areaId === a.id && aktif(b) && b.prioritas === "KRITIS"),
     })),
   };
+}
+
+/** Tiket aktif yang paling lama dibuat. */
+export function tiketTertua(pengguna: Pengguna, areaId?: number) {
+  return db.ticket.findFirst({
+    where: { AND: [batasTiket(pengguna), { areaId, status: { in: STATUS_AKTIF[pengguna.peran] } }] },
+    select: { nomor: true, dibuat: true },
+    orderBy: [{ dibuat: "asc" }, { id: "asc" }],
+  });
 }
 
 /** Mengunci tiket sampai transaksi selesai, supaya statusnya tidak berubah di tengah jalan. */
