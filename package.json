@@ -19,6 +19,7 @@
     "db:migrate": "prisma migrate deploy",
     "db:seed": "tsx prisma/seed.ts",
     "data:contoh": "tsx scripts/data-contoh.ts",
+    "data:politani": "tsx scripts/tiket-politani.ts",
     "akun:reset": "tsx scripts/reset-password.ts",
     "test:terima": "tsx scripts/uji-terima.ts"
   },
