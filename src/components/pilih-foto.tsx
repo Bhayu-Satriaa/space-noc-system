@@ -45,7 +45,8 @@ export function useFoto() {
   };
 }
 
-export function PilihFoto({ foto, setFoto }: Pick<ReturnType<typeof useFoto>, "foto" | "setFoto">) {
+/** ringkas: tanpa judul, untuk kotak balasan. */
+export function PilihFoto({ foto, setFoto, ringkas }: Pick<ReturnType<typeof useFoto>, "foto" | "setFoto"> & { ringkas?: boolean }) {
   const [memproses, setMemproses] = useState(false);
   const [pesan, setPesan] = useState<string | null>(null);
 
@@ -66,9 +67,9 @@ export function PilihFoto({ foto, setFoto }: Pick<ReturnType<typeof useFoto>, "f
   }
 
   return (
-    <div>
-      <p className="label">Foto <span className="font-normal text-halus">(opsional, maksimal {MAKS_FOTO})</span></p>
-      <label className="tombol-sekunder mt-1 has-disabled:cursor-not-allowed has-disabled:opacity-60 has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-utama">
+    <div className="min-w-0">
+      {!ringkas && <p className="label">Foto <span className="font-normal text-halus">(opsional, maksimal {MAKS_FOTO})</span></p>}
+      <label className={`tombol-sekunder ${ringkas ? "" : "mt-1"} has-disabled:cursor-not-allowed has-disabled:opacity-60 has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-utama`}>
         <ImagePlus size={18} strokeWidth={1.5} aria-hidden="true" />
         Pilih foto
         <input

@@ -55,6 +55,8 @@ export async function daftarTiket(pengguna: Pengguna, filter: FilterTiket = {}) 
         : {},
     ],
   };
+  // Di tab Aktif, yang paling mendesak di atas. Urutan enum: Rendah, Sedang, Tinggi, Kritis.
+  const mendesakDulu = filter.aktif && !filter.status;
   const [tiket, total] = await Promise.all([
     db.ticket.findMany({
       where,
@@ -68,8 +70,10 @@ export async function daftarTiket(pengguna: Pengguna, filter: FilterTiket = {}) 
         status: true,
         dibuat: true,
         petugas: { select: { nama: true } },
+        // Balasan terakhir. Catatan internal tidak dihitung, karena customer tidak melihatnya.
+        messages: { where: { internal: false }, select: { dibuat: true, user: { select: { peran: true } } }, orderBy: { id: "desc" }, take: 1 },
       },
-      orderBy: [{ dibuat: "desc" }, { id: "desc" }],
+      orderBy: [...(mendesakDulu ? [{ prioritas: "desc" as const }] : []), { dibuat: "desc" }, { id: "desc" }],
       skip: ((filter.halaman ?? 1) - 1) * PER_HALAMAN,
       take: PER_HALAMAN,
     }),

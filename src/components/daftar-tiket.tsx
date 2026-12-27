@@ -1,3 +1,4 @@
+import { MessageSquareReply } from "lucide-react";
 import Link from "next/link";
 import type { Prioritas, StatusTiket } from "@/generated/prisma/enums";
 import { STATUS_AKTIF } from "@/lib/alur";
@@ -19,7 +20,7 @@ const GAYA: Record<StatusTiket, string> = {
 };
 
 export function TeksStatus({ status }: { status: StatusTiket }) {
-  return <span className={`justify-self-start rounded-md px-2 text-[13px] leading-[22px] font-medium whitespace-nowrap ${GAYA[status]}`}>{LABEL_STATUS[status]}</span>;
+  return <span className={`inline-block justify-self-start rounded-md px-2 text-[13px] leading-[22px] font-medium whitespace-nowrap ${GAYA[status]}`}>{LABEL_STATUS[status]}</span>;
 }
 
 /** Hanya prioritas yang perlu diperhatikan yang ditampilkan. */
@@ -28,7 +29,17 @@ export function TandaPrioritas({ prioritas }: { prioritas: Prioritas }) {
   return <span className={`font-medium ${prioritas === "KRITIS" ? "text-bahaya" : "text-waspada"}`}>{LABEL_PRIORITAS[prioritas]}</span>;
 }
 
-const KOLOM = "lg:grid lg:grid-cols-[minmax(0,1fr)_152px_128px_112px] lg:items-center lg:gap-4";
+/** Pesan terakhir dari area, jadi NOC yang perlu menanggapi. */
+function CustomerMembalas({ className }: { className: string }) {
+  return (
+    <span className={`items-center gap-1 text-[13px] leading-[18px] font-medium whitespace-nowrap text-utama ${className}`}>
+      <MessageSquareReply size={14} strokeWidth={1.75} aria-hidden="true" />
+      Customer membalas
+    </span>
+  );
+}
+
+const KOLOM = "lg:grid lg:grid-cols-[minmax(0,1fr)_148px_104px_128px] lg:items-center lg:gap-4";
 
 export async function DaftarTiket({ pengguna, parameter }: { pengguna: Pengguna; parameter: Parameter }) {
   const noc = pengguna.peran === "NOC";
@@ -114,7 +125,11 @@ export async function DaftarTiket({ pengguna, parameter }: { pengguna: Pengguna;
             <span>Tiket</span><span>Status</span><span>Petugas</span><span className="text-right">Dibuat</span>
           </div>
           <ul className="divide-y divide-garis">
-            {tiket.map((t) => (
+            {tiket.map(({ messages: [balasan], ...t }) => {
+              const terbuka = t.status !== "DITUTUP";
+              const menunggu = noc && terbuka && balasan?.user.peran === "AREA";
+              const dibalas = terbuka && balasan && <>Dibalas <Usia waktu={balasan.dibuat} sekarang={sekarang} sambung /></>;
+              return (
               <li key={t.id}>
                 <Link
                   href={`${dasar === "/noc" ? "/noc" : ""}/tiket/${t.nomor}`}
@@ -129,15 +144,29 @@ export async function DaftarTiket({ pengguna, parameter }: { pengguna: Pengguna;
                     </span>
                   </span>
                   <span className="mt-1.5 flex flex-wrap items-center gap-x-3 text-sm lg:contents lg:text-[15px]">
-                    <TeksStatus status={t.status} />
+                    <span>
+                      <TeksStatus status={t.status} />
+                      {menunggu && <CustomerMembalas className="mt-0.5 hidden lg:flex" />}
+                    </span>
                     <span className={`truncate text-redup ${t.petugas ? "" : "hidden lg:inline"}`}>
                       {t.petugas ? <><span className="sr-only">Petugas: </span>{t.petugas.nama}</> : <span className="text-halus">Belum ada</span>}
                     </span>
-                    <span className="ml-auto text-redup tabular-nums lg:text-right"><Usia waktu={t.dibuat} sekarang={sekarang} /></span>
+                    <span className="ml-auto text-right text-redup tabular-nums">
+                      <Usia waktu={t.dibuat} sekarang={sekarang} />
+                      {dibalas && <span className="hidden text-[13px] leading-[18px] text-halus lg:block">{dibalas}</span>}
+                    </span>
+                    {/* Di HP, keterangan balasan mendapat baris sendiri. */}
+                    {dibalas && (
+                      <span className="mt-1 flex basis-full items-center gap-3 text-[13px] leading-[18px] text-halus lg:hidden">
+                        {menunggu && <CustomerMembalas className="flex" />}
+                        <span className="ml-auto">{dibalas}</span>
+                      </span>
+                    )}
                   </span>
                 </Link>
               </li>
-            ))}
+              );
+            })}
           </ul>
         </div>
       )}

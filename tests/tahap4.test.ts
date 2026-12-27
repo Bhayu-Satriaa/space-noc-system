@@ -210,6 +210,31 @@ test("tab aktif menyembunyikan tiket selesai, kecuali untuk area yang perlu meng
   expect(await nomor(noc, { status: "SEMUA" })).toEqual([b.id, a.id]);
 });
 
+test("tab aktif mendahulukan prioritas tinggi, tab lain tetap menurut waktu", async () => {
+  const [kritis, tinggi, a, b] = [await buatOk("unmul"), await buatOk("itk"), await buatOk("unmul"), await buatOk("unmul")];
+  await db.ticket.update({ where: { id: kritis.id }, data: { prioritas: "KRITIS" } });
+  await db.ticket.update({ where: { id: tinggi.id }, data: { prioritas: "TINGGI" } });
+  await db.ticket.update({ where: { id: a.id }, data: { prioritas: "RENDAH" } });
+  const [noc, unmul] = await Promise.all(["noc", "unmul"].map(async (t) => (await penggunaDariToken(t))!));
+  const id = async (p: typeof noc, q: Parameter) => (await daftarTiket(p, bacaFilter(q))).tiket.map((t) => t.id);
+  expect(await id(noc, {})).toEqual([kritis.id, tinggi.id, b.id, a.id]);
+  expect(await id(unmul, {})).toEqual([kritis.id, b.id, a.id]);
+  for (const status of ["BARU", "SEMUA"]) expect(await id(noc, { status })).toEqual([b.id, a.id, tinggi.id, kritis.id]);
+});
+
+test("daftar menunjukkan balasan terakhir tanpa membocorkan catatan internal", async () => {
+  const { id } = await buatOk("unmul");
+  const [noc, unmul] = await Promise.all(["noc", "unmul"].map(async (t) => (await penggunaDariToken(t))!));
+  const terakhir = async (p: typeof noc) => (await daftarTiket(p)).tiket[0].messages.map((m) => m.user.peran);
+  expect(await terakhir(noc)).toEqual([]);
+  await balas("unmul", id);
+  await balasRoute(await kirim("/x", "noc", { isi: "Rahasia", internal: "1" }), param(id));
+  expect(await terakhir(noc)).toEqual(["AREA"]);
+  expect(await terakhir(unmul)).toEqual(["AREA"]);
+  await balas("noc", id);
+  expect(await terakhir(noc)).toEqual(["NOC"]);
+});
+
 test("area baru langsung bisa login, dan kode kembar ditolak", async () => {
   const isi = { kode: "poli2", nama: "Poli 2", kota: "Samarinda", waPic: "0812-3456-789", password: "password-baru" };
   expect((await buatAreaRoute(json("noc", isi))).status).toBe(201);

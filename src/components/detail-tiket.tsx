@@ -9,6 +9,7 @@ import { TandaPrioritas, TeksStatus } from "./daftar-tiket";
 import { FormBalasan } from "./form-balasan";
 import { KelolaTiket } from "./kelola-tiket";
 import { Kerangka } from "./kerangka";
+import { PanelTiket } from "./panel-tiket";
 import { Riwayat } from "./riwayat";
 import { TanggapanArea } from "./tanggapan-area";
 
@@ -84,7 +85,7 @@ export async function DetailTiket({ pengguna, nomor }: { pengguna: Pengguna; nom
         <TandaPrioritas prioritas={t.prioritas} />
       </p>
       <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,1fr)_296px]">
-        <div className="panel min-w-0 divide-y divide-garis lg:order-last">
+        <PanelTiket judul={!noc || t.status === "DITUTUP" ? "Rincian tiket" : t.status === "BARU" ? "Ambil dan kelola tiket" : "Kelola tiket"}>
           {noc && <KelolaTiket id={t.id} status={t.status} prioritas={t.prioritas} petugasId={t.petugas?.id} petugas={petugas} />}
           <dl className="grid grid-cols-2 gap-x-4 gap-y-3 p-4 lg:grid-cols-[68px_minmax(0,1fr)] lg:gap-y-2">
             {rincian.map(([label, nilai]) => (
@@ -95,7 +96,7 @@ export async function DetailTiket({ pengguna, nomor }: { pengguna: Pengguna; nom
             ))}
           </dl>
           {noc && <Riwayat log={log} />}
-        </div>
+        </PanelTiket>
         <div className="min-w-0 space-y-5">
           <ol aria-label="Percakapan" className="panel divide-y divide-garis overflow-hidden">
             <Pesan pengirim={t.area.kode} waktu={t.dibuat} isi={t.deskripsi} foto={t.attachments} />

@@ -17,7 +17,7 @@ export function FormBalasan(props: { ticketId: number; petugas?: PilihanPetugas;
   return (
     <form
       method="post"
-      className={`panel space-y-4 p-4 transition-colors lg:p-5 ${internal ? "bg-catatan" : ""}`}
+      className={`panel space-y-3 p-4 transition-colors lg:p-5 ${internal ? "bg-catatan" : ""}`}
       onSubmit={async (e) => {
         e.preventDefault();
         const form = e.currentTarget;
@@ -33,13 +33,25 @@ export function FormBalasan(props: { ticketId: number; petugas?: PilihanPetugas;
     >
       <label className="label">
         {internal ? "Tulis catatan internal" : "Tulis balasan"}
-        <textarea name="isi" className="kolom py-2" rows={4} required maxLength={MAKS_TEKS} />
+        <textarea
+          name="isi"
+          className="kolom py-2"
+          rows={3}
+          required
+          maxLength={MAKS_TEKS}
+          aria-keyshortcuts="Control+Enter"
+          onKeyDown={(e) => {
+            if (e.key !== "Enter" || !(e.ctrlKey || e.metaKey) || e.nativeEvent.isComposing) return;
+            e.preventDefault();
+            if (!e.repeat && !mengirim) e.currentTarget.form?.requestSubmit();
+          }}
+        />
       </label>
       {petugas && (
-        <div className="flex flex-wrap items-end gap-x-6 gap-y-3">
-          <label className="grow basis-48 text-sm font-medium sm:grow-0">
-            Ditulis oleh
-            <select key={petugasId} name="petugasId" className="kolom" defaultValue={petugasId ?? ""}>
+        <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
+          <label className="flex grow items-center gap-3 text-sm font-medium sm:grow-0">
+            <span className="shrink-0">Ditulis oleh</span>
+            <select key={petugasId} name="petugasId" className="kolom !mt-0 sm:!w-44" defaultValue={petugasId ?? ""}>
               <option value="">NOC (tanpa nama)</option>
               <OpsiPetugas petugas={petugas} />
             </select>
@@ -50,9 +62,14 @@ export function FormBalasan(props: { ticketId: number; petugas?: PilihanPetugas;
           </label>
         </div>
       )}
-      <PilihFoto foto={foto} setFoto={setFoto} />
       {kesalahan && <p role="alert" className="text-bahaya">{kesalahan}</p>}
-      <button className="tombol" disabled={mengirim}>{mengirim ? "Mengirim…" : internal ? "Simpan catatan" : "Kirim balasan"}</button>
+      <div className="flex items-start justify-between gap-3">
+        <PilihFoto foto={foto} setFoto={setFoto} ringkas />
+        <div className="flex shrink-0 items-center gap-3">
+          <span aria-hidden="true" className="hidden text-[13px] text-halus lg:inline">Ctrl + Enter</span>
+          <button className="tombol" disabled={mengirim}>{mengirim ? "Mengirim…" : internal ? "Simpan catatan" : "Kirim balasan"}</button>
+        </div>
+      </div>
     </form>
   );
 }
