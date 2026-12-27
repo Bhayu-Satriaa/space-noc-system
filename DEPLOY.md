@@ -33,6 +33,28 @@ Password awal akun ada di `.env.produksi` pada baris `SEED_PASSWORD_...`. Setela
 
 **Simpan salinan `.env.produksi` di tempat aman.** Jangan ubah `POSTGRES_PASSWORD` setelah pemasangan pertama, karena database sudah memakainya.
 
+## Memakai Easypanel
+
+Kalau VPS memakai Easypanel, lewati bagian "Pemasangan pertama".
+
+1. Buat service **Postgres** versi 16 dengan nama database `spacenet_noc`.
+2. Buat service **App** dari repo GitHub ini. Di bagian Build, pilih **Dockerfile**, bukan Nixpacks. File-nya `Dockerfile`.
+3. Isi Environment. Alamat database ada di halaman service Postgres (alamat internal):
+
+   ```
+   DATABASE_URL=postgresql://USER:PASSWORD@HOST_INTERNAL:5432/spacenet_noc
+   SEED_PASSWORD_NOC=
+   SEED_PASSWORD_UNMUL=
+   SEED_PASSWORD_ITK=
+   SEED_PASSWORD_POLITANI=
+   ```
+
+4. Di Mounts, tambahkan **Volume** ke `/data/uploads`. Tanpa ini foto hilang setiap kali deploy.
+5. Di Domains, arahkan domain ke port **3000** dan pakai HTTPS. Login tidak berfungsi lewat HTTP.
+6. Deploy. Tabel dan akun awal dibuat otomatis saat website menyala.
+
+Jalankan satu replika saja. Backup di `docker-compose.prod.yml` tidak ikut berjalan, jadi atur backup database dan volume foto lewat Easypanel.
+
 ## Memperbarui versi
 
 ```sh

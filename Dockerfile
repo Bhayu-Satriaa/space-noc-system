@@ -33,3 +33,14 @@ EXPOSE 3000
 HEALTHCHECK --interval=10s --timeout=5s --start-period=30s --retries=6 \
   CMD ["node", "-e", "fetch('http://127.0.0.1:3000/login').then(r=>process.exit(r.ok?0:1),()=>process.exit(1))"]
 CMD ["node", "server.js"]
+
+# Satu kontainer untuk Easypanel, yang membangun tahap terakhir dan tidak menjalankan "alat".
+FROM alat AS easypanel
+ENV NODE_ENV=production HOSTNAME=0.0.0.0 PORT=3000 UPLOAD_DIR=/data/uploads
+COPY --from=web /app /web
+RUN mkdir -p /data/uploads
+EXPOSE 3000
+HEALTHCHECK --interval=10s --timeout=5s --start-period=60s --retries=6 \
+  CMD ["node", "-e", "fetch('http://127.0.0.1:'+process.env.PORT+'/login').then(r=>process.exit(r.ok?0:1),()=>process.exit(1))"]
+# Volume Easypanel dimiliki root, jadi kepemilikannya diatur sebelum turun ke pengguna node.
+CMD ["sh", "-c", "npx prisma migrate deploy && npm run -s db:seed && chown -R node:node /data && cd /web && exec su node -s /bin/sh -c 'exec node server.js'"]
